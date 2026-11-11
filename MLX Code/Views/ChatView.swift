@@ -7,6 +7,7 @@
 //
 
 import SwiftUI
+import NovaAIKit
 
 /// Main chat interface view
 struct ChatView: View {
@@ -281,6 +282,11 @@ struct ChatView: View {
         HStack(alignment: .center, spacing: 16) {
             // Model selector
             ModelSelectorView()
+
+            // AI backend status (NovaAIKit): dot + active backend; click re-checks
+            NovaAIStatusIndicator(ai: AppAI.shared)
+                .font(.system(size: 12, weight: .medium, design: .rounded))
+                .help("AI backend status — change it in Settings › AI")
 
             Spacer()
 

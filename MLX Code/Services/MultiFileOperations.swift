@@ -70,7 +70,7 @@ actor MultiFileOperations {
                 Provide only the transformed code, no explanation.
                 """
 
-                let transformed = try await MLXService.shared.generate(prompt: prompt)
+                let transformed = try await AppAI.generate(prompt)
 
                 results.append(TransformResult(
                     path: filePath,
@@ -184,7 +184,7 @@ actor MultiFileOperations {
         Generate complete, production-ready code.
         """
 
-        let response = try await MLXService.shared.generate(prompt: prompt)
+        let response = try await AppAI.generate(prompt)
 
         // Parse response to extract files
         return parseGeneratedFiles(from: response, outputDir: outputDir)

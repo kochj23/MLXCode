@@ -7,16 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		AABB01000000000000000002 /* ModelRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABB01000000000000000001 /* ModelRegistry.swift */; };
-		AABB02000000000000000002 /* OpenRouterProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABB02000000000000000001 /* OpenRouterProvider.swift */; };
-		AABB03000000000000000002 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABB03000000000000000001 /* KeychainStore.swift */; };
-		AABB04000000000000000002 /* LLMBalancer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABB04000000000000000001 /* LLMBalancer.swift */; };
-		AABB06000000000000000002 /* InferenceEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABB06000000000000000001 /* InferenceEngine.swift */; };
-		AABB07000000000000000002 /* InferenceEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABB07000000000000000001 /* InferenceEngineTests.swift */; };
-		AABB05000000000000000002 /* LoadBalancerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABB05000000000000000001 /* LoadBalancerTests.swift */; };
 		043C4E7F3FCA17ECD6EB1A51 /* PromptTemplatesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 942A3F3878CD789BDF616A78 /* PromptTemplatesView.swift */; };
 		0475B2DD296EECD045126C17 /* PrerequisitesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22BF0FCAFA31E5516E7B5EC6 /* PrerequisitesView.swift */; };
-		054C45D18234B5AE6A2A3233 /* GettingStarted.md in Resources */ = {isa = PBXBuildFile; fileRef = 3072558342FD102B940FF3DB /* GettingStarted.md */; };
 		0A2E78E67E37DA8FC4CCA009 /* XcodeTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = C04006EF5054DB124F485C96 /* XcodeTool.swift */; };
 		0AD3C3FF090FA319B50DF586 /* SystemPrompts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D194CFFD68CDA5D646167A5 /* SystemPrompts.swift */; };
 		0E07D111D8BEFA7C457F735A /* UndoManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D891BD2C79FA8CCEF2C5741 /* UndoManager.swift */; };
@@ -35,6 +27,7 @@
 		2705EDF1704D46E28F243D58796430B0 /* Conversation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EF7425F0C774CFFA6C81D44B4EEF006 /* Conversation.swift */; };
 		2C8EE1735B4B097290E1BDA2 /* SecurityScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F887651B4DC1CDA387493EA6 /* SecurityScanTests.swift */; };
 		2CAAE35717EEF0F0BB6889D1 /* ContextManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F975089CB3BD79BDBC9F5CD3 /* ContextManagerTests.swift */; };
+		2DE1A7E1884B2AA897F3C7BD /* NovaAIKitMLX in Frameworks */ = {isa = PBXBuildFile; productRef = F51985B6101FACF8C28104C0 /* NovaAIKitMLX */; };
 		339D0E1F2A3B4C5D6E7F8192 /* ContextManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D005E0D461771E49D839C575 /* ContextManager.swift */; };
 		340D62553A7C42F2A58D1FEF72A108C1 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 705A916896E647D1B0382ABFCD69A97D /* SettingsView.swift */; };
 		3603B426862ED1AF7B591E9D /* CodeNavigationTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = F723876CB29C9B2490C118FE /* CodeNavigationTool.swift */; };
@@ -58,6 +51,7 @@
 		643AE262BA37FD5FC8CED28B /* MLXServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E4D71253A090F8C814711B9 /* MLXServiceTests.swift */; };
 		678CCB7627496E9731B7D734 /* AppSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B364AD048BC9F2567D45CC7 /* AppSettingsTests.swift */; };
 		685055FA9244459B8C843179E846C56E /* SecureLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF7455C7A2CE4EAA997C11353C876821 /* SecureLogger.swift */; };
+		6D8521510A2B1E31CF53F595 /* NovaAIKit in Frameworks */ = {isa = PBXBuildFile; productRef = 4484FF62D2951025BA8E848D /* NovaAIKit */; };
 		6EE067F6A165028C5C2ACBE4 /* ToolParameterParsingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2366C310D2A09B3F23571AF5 /* ToolParameterParsingTests.swift */; };
 		6FAF8CD052C387D4EC838164 /* EnhancedMessageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 564D43E7BF13C063A567706B /* EnhancedMessageView.swift */; };
 		72638E65542E9F17DCCCB52B /* MultiFileOperations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7382216063DCBF191AE08B34 /* MultiFileOperations.swift */; };
@@ -70,6 +64,7 @@
 		8875413B90367ACAEB46DDED /* BuildErrorParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1C6A5F77A186F5E418AC3C7 /* BuildErrorParser.swift */; };
 		8B5069DCF05D73C50F8BDF52 /* ConversationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B4B7D93C0CD7188EECDFAF4 /* ConversationManager.swift */; };
 		8F451BFDE18F863DAF8EA9D5 /* CodeBlockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E5675694C64139E1C905003 /* CodeBlockView.swift */; };
+		9CA794A93CEC15AB0CA8D99F /* AIKitAdoptionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 210D4B47624940F5586D8757 /* AIKitAdoptionTests.swift */; };
 		9D968D8996FA1AE7F661C916 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 594327739243F92262A48BA3 /* Assets.xcassets */; };
 		9E4728BDDB32D3698B567C19 /* TestGenerationTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52CA5C71B521246C88421C5E /* TestGenerationTool.swift */; };
 		A0013163E03EA758655F244E /* ModelSecurityValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3135C47FACB8AE8CB699414 /* ModelSecurityValidator.swift */; };
@@ -81,6 +76,8 @@
 		AA1234560000000000000002 /* KeychainManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1234560000000000000001 /* KeychainManager.swift */; };
 		AA1B2C3D4E5F6A7B8C9D0E1F /* ToolTier.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB2C3D4E5F6A7B8C9D0E1F2A /* ToolTier.swift */; };
 		AA74C582F22930DF98A0CB7B /* CommandValidatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C37CB4BC161157E297B1C70 /* CommandValidatorTests.swift */; };
+		AABB06000000000000000002 /* InferenceEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABB06000000000000000001 /* InferenceEngine.swift */; };
+		AABB07000000000000000002 /* InferenceEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABB07000000000000000001 /* InferenceEngineTests.swift */; };
 		AC2321EF0112053798EF401E /* GitIntegrationTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = C03995484D94FA4FA6BD0F6C /* GitIntegrationTool.swift */; };
 		B1C2D3E4F5A60718293B4C5D /* GitHubService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5C /* GitHubService.swift */; };
 		B227E7F3CC8520A366B0B7AF /* FileOperationsTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF9E24703A8FCDC2C9B4B0BA /* FileOperationsTool.swift */; };
@@ -99,7 +96,6 @@
 		BFF3F2FD15788CAE731CD3B9 /* WidgetDataSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2484B300512B2B737C691AF5 /* WidgetDataSync.swift */; };
 		C1D2E3F4A5B6071829304C5D /* ContextAnalysisService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1E2F3A4B5C60718293A4B5C /* ContextAnalysisService.swift */; };
 		C60EEF6B93FC55951247A4FB /* RepetitionDetectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41314070C970B31CB3C15767 /* RepetitionDetectorTests.swift */; };
-		C76BFA1F8B9FED3E7CEAC4CA /* KeyboardShortcuts.md in Resources */ = {isa = PBXBuildFile; fileRef = 5E58FA9A583B64C6FC9C7631 /* KeyboardShortcuts.md */; };
 		C7FF6DE571FE5D0FDBF6C782 /* SlashCommandHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = B453CB92F39ABE521DEA0327 /* SlashCommandHandler.swift */; };
 		C95840B1287C494587897311FF59BBC8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1474EB3E75FB4E45BABB7722A52318FA /* Assets.xcassets */; };
 		CC3A88644A13A397AC99108D /* EditTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A7B1B5482F0213E90D8921 /* EditTool.swift */; };
@@ -112,7 +108,6 @@
 		D428F9CF79EFE40194B9FEFF /* GrepTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = E683FDA41933E9CBABE2AB4E /* GrepTool.swift */; };
 		DCB39028B0850848FD3B7322 /* RepetitionDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF26AA705F097AAB5624397A /* RepetitionDetector.swift */; };
 		DE5057A64D8310A442E26F74 /* MarkdownTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A44598ECF006C6A3E72B011C /* MarkdownTextView.swift */; };
-		E053530D29423C88386576C8 /* Features.md in Resources */ = {isa = PBXBuildFile; fileRef = 4290A181319FB0316E2CD114 /* Features.md */; };
 		E1A07468A30C474ED64E5909 /* MLXCodeWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50B62FF9A14FFACDD5EA3434 /* MLXCodeWidget.swift */; };
 		E2F3A4B5C6D7081929304C5D /* UserMemories.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2A3B4C5D6E7081929304C5D /* UserMemories.swift */; };
 		E2FCF04057F99E48BF46CCF3 /* CommandValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB69700D48233E87937D2E3E /* CommandValidator.swift */; };
@@ -120,6 +115,7 @@
 		E47FE47735F21E314B227915 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F03451F87025A16278810489 /* OnboardingView.swift */; };
 		E4B3AB2E8C000164965C7E65 /* DiffView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA5F2AD2CCECEB26E6768C29 /* DiffView.swift */; };
 		E9092BA47E894E33897524DF0DDAEF6E /* PythonService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3FFCCE81A9942AD88F69691662852EC /* PythonService.swift */; };
+		EA3185255C7B8D3F3EC95BCA /* AppAI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4145E38EF58658470AD57298 /* AppAI.swift */; };
 		EA3DD729B1A1D45A5484F4CE /* ThinkingIndicatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D18CD3C400C3AD1177178192 /* ThinkingIndicatorView.swift */; };
 		EC5EC65B8FD9A5025E274336 /* HelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61B7E2C6F89FEDAA54C278A7 /* HelpView.swift */; };
 		ED15B41EF1DB3130F9B71173 /* SharedDataManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C8ECCA430CED7181E9845C7 /* SharedDataManager.swift */; };
@@ -127,7 +123,6 @@
 		EE5F6A7B8C9D0E1F2A3B4C5D /* ToolApprovalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF6A7B8C9D0E1F2A3B4C5D6E /* ToolApprovalView.swift */; };
 		EECC70D3C122B0DC0FFB2800 /* KeychainManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97458849C2FB53FA576F243A /* KeychainManagerTests.swift */; };
 		EEE1340E1501B4ACBEFF3472 /* GettingStarted.md in Resources */ = {isa = PBXBuildFile; fileRef = DFCA810E4451DA5EEB9EB66A /* GettingStarted.md */; };
-		F552B2A0318CA58997F79EBA /* Troubleshooting.md in Resources */ = {isa = PBXBuildFile; fileRef = 6FD0BB3BC560F8D474C00FAC /* Troubleshooting.md */; };
 		F5EFDF129122CB323A521993 /* ContextBudgetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53FABF1BF6BBB5CBCE80A011 /* ContextBudgetTests.swift */; };
 		F6B98331D1A3B6F761FD187F /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C9BCC3943B8F2927A51C67AB /* Cocoa.framework */; };
 		F90E87C9D9AF6C4B153577F7 /* MessageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FF8710DDF681985366DCED2 /* MessageTests.swift */; };
@@ -183,13 +178,6 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		AABB01000000000000000001 /* ModelRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelRegistry.swift; sourceTree = "<group>"; };
-		AABB02000000000000000001 /* OpenRouterProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenRouterProvider.swift; sourceTree = "<group>"; };
-		AABB03000000000000000001 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
-		AABB04000000000000000001 /* LLMBalancer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LLMBalancer.swift; sourceTree = "<group>"; };
-		AABB06000000000000000001 /* InferenceEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InferenceEngine.swift; sourceTree = "<group>"; };
-		AABB07000000000000000001 /* InferenceEngineTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = InferenceEngineTests.swift; sourceTree = "<group>"; };
-		AABB05000000000000000001 /* LoadBalancerTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LoadBalancerTests.swift; sourceTree = "<group>"; };
 		0095C89C8F1E4539863AE74D96B702F4 /* MLXService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MLXService.swift; sourceTree = "<group>"; };
 		01A056387C5D6883F0932FA4 /* GitService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = GitService.swift; path = "MLX Code/Services/GitService.swift"; sourceTree = "<group>"; };
 		0674F2D9E84C4AC3AC8ED170619E99EA /* FileService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileService.swift; sourceTree = "<group>"; };
@@ -201,6 +189,7 @@
 		1C94A9B46BF04BC586CC4248441C2968 /* MLXModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MLXModel.swift; sourceTree = "<group>"; };
 		1EF7425F0C774CFFA6C81D44B4EEF006 /* Conversation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Conversation.swift; sourceTree = "<group>"; };
 		200E4247E4F8B39E87890B78 /* MLXModelTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MLXModelTests.swift; sourceTree = "<group>"; };
+		210D4B47624940F5586D8757 /* AIKitAdoptionTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AIKitAdoptionTests.swift; sourceTree = "<group>"; };
 		2113E8E02AFC404C917BDECE45AD0C31 /* XcodeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XcodeService.swift; sourceTree = "<group>"; };
 		228C9D0E1F2A3B4C5D6E7F81 /* ContextBudget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ContextBudget.swift; path = "MLX Code/Services/ContextBudget.swift"; sourceTree = SOURCE_ROOT; };
 		22BF0FCAFA31E5516E7B5EC6 /* PrerequisitesView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PrerequisitesView.swift; path = "MLX Code/Views/PrerequisitesView.swift"; sourceTree = "<group>"; };
@@ -215,6 +204,7 @@
 		3417A99CC7EF0780993CEAF5 /* NovaAPIServer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = NovaAPIServer.swift; path = "MLX Code/Services/NovaAPIServer.swift"; sourceTree = "<group>"; };
 		3BA6541CD08A3BD34802C064 /* HelpView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HelpView.swift; sourceTree = "<group>"; };
 		41314070C970B31CB3C15767 /* RepetitionDetectorTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RepetitionDetectorTests.swift; sourceTree = "<group>"; };
+		4145E38EF58658470AD57298 /* AppAI.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppAI.swift; sourceTree = "<group>"; };
 		416CC836CD6FD1509FE5E7E4 /* Features.md */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = net.daringfireball.markdown; name = Features.md; path = Help/Features.md; sourceTree = "<group>"; };
 		41B587EC712978DCE17B395A /* ToolRegistry.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ToolRegistry.swift; path = Tools/ToolRegistry.swift; sourceTree = "<group>"; };
 		4290A181319FB0316E2CD114 /* Features.md */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = net.daringfireball.markdown; name = Features.md; path = Help/Features.md; sourceTree = "<group>"; };
@@ -265,6 +255,8 @@
 		A8B9CADBECED4E8F960112B3 /* BuildPanelView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BuildPanelView.swift; sourceTree = "<group>"; };
 		A9BACBDCEDFE5F900A1223C4 /* GitHubPanelView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GitHubPanelView.swift; sourceTree = "<group>"; };
 		AA1234560000000000000001 /* KeychainManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainManager.swift; sourceTree = "<group>"; };
+		AABB06000000000000000001 /* InferenceEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InferenceEngine.swift; sourceTree = "<group>"; };
+		AABB07000000000000000001 /* InferenceEngineTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = InferenceEngineTests.swift; sourceTree = "<group>"; };
 		AABBCCDDEEAF60011B2334D5 /* CodeAnalysisPanelView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CodeAnalysisPanelView.swift; sourceTree = "<group>"; };
 		B14C57F7549826EE7E9087F5 /* MLX Code Widget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "MLX Code Widget.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		B1C2D3E4F5061728394A5B6C /* ToolRegistryTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ToolRegistryTests.swift; sourceTree = "<group>"; };
@@ -326,10 +318,21 @@
 		FFF2B58504414094AD2F4B06D9B90954 /* ModelSelectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelSelectorView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		E1A5C0DE0000000000000001 /* Exceptions for "MLX Code Extension" folder in "MLX Code Extension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = D02617DE2F58CDE1003A988A /* MLX Code Extension */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		D02617E42F58CDE1003A988A /* MLX Code Extension */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
+				E1A5C0DE0000000000000001 /* Exceptions for "MLX Code Extension" folder in "MLX Code Extension" target */,
 			);
 			explicitFileTypes = {
 			};
@@ -353,6 +356,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6D8521510A2B1E31CF53F595 /* NovaAIKit in Frameworks */,
+				2DE1A7E1884B2AA897F3C7BD /* NovaAIKitMLX in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -485,10 +490,6 @@
 		8D7B12981853422D971FCAD3B063E827 /* Services */ = {
 			isa = PBXGroup;
 			children = (
-				AABB01000000000000000001 /* ModelRegistry.swift */,
-				AABB02000000000000000001 /* OpenRouterProvider.swift */,
-				AABB03000000000000000001 /* KeychainStore.swift */,
-				AABB04000000000000000001 /* LLMBalancer.swift */,
 				AABB06000000000000000001 /* InferenceEngine.swift */,
 				0095C89C8F1E4539863AE74D96B702F4 /* MLXService.swift */,
 				BB001CDEF123456789ABCDE000022222 /* XcodeActionHandler.swift */,
@@ -526,7 +527,6 @@
 		CE911C9235A55156197C996A /* MLX Code Tests */ = {
 			isa = PBXGroup;
 			children = (
-				AABB05000000000000000001 /* LoadBalancerTests.swift */,
 				AABB07000000000000000001 /* InferenceEngineTests.swift */,
 				1B364AD048BC9F2567D45CC7 /* AppSettingsTests.swift */,
 				8C37CB4BC161157E297B1C70 /* CommandValidatorTests.swift */,
@@ -554,6 +554,7 @@
 				B8C9DAEBFC7D8E95A6B1C2D3 /* FrameTests.swift */,
 				A3115251FA31F75C444916C8 /* EditToolTests.swift */,
 				2366C310D2A09B3F23571AF5 /* ToolParameterParsingTests.swift */,
+				210D4B47624940F5586D8757 /* AIKitAdoptionTests.swift */,
 			);
 			name = "MLX Code Tests";
 			path = "MLX Code Tests";
@@ -565,6 +566,15 @@
 				CD3516CF4FE359150087D766 /* WidgetData.swift */,
 			);
 			name = "Recovered References";
+			sourceTree = "<group>";
+		};
+		D0C0BA15A7036A3B30C74E76 /* AI */ = {
+			isa = PBXGroup;
+			children = (
+				4145E38EF58658470AD57298 /* AppAI.swift */,
+			);
+			name = AI;
+			path = AI;
 			sourceTree = "<group>";
 		};
 		D2C2B1BC25F5420BB7EB187CA0EE3F26 /* MLX Code */ = {
@@ -581,6 +591,7 @@
 				48562778370F4A07B8B69516078EE7A2 /* MLX_Code.entitlements */,
 				7D34E1B98B0D1BBD7FFBC41C /* Tools */,
 				B87735253DD0CAE36F5A3A26 /* Design */,
+				D0C0BA15A7036A3B30C74E76 /* AI */,
 			);
 			path = "MLX Code";
 			sourceTree = "<group>";
@@ -739,6 +750,8 @@
 				A1F00000000000000000B001 /* MLXHuggingFace */,
 				A1F00000000000000000B002 /* HuggingFace */,
 				A1F00000000000000000B003 /* Tokenizers */,
+				4484FF62D2951025BA8E848D /* NovaAIKit */,
+				F51985B6101FACF8C28104C0 /* NovaAIKitMLX */,
 			);
 			productName = "MLX Code";
 			productReference = A618C93267C54CBEA8B15E4321B53726 /* MLX Code.app */;
@@ -796,6 +809,7 @@
 				588B05B0E11878C953EE0334 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */,
 				A1F00000000000000000A001 /* XCRemoteSwiftPackageReference "swift-huggingface" */,
 				A1F00000000000000000A002 /* XCRemoteSwiftPackageReference "swift-transformers" */,
+				021BDB4388FFEAF70E957C22 /* XCRemoteSwiftPackageReference "NovaAIKit" */,
 			);
 			productRefGroup = DBD46EBB13194FBBA1D0AADBCBBFE22B /* Products */;
 			projectDirPath = "";
@@ -826,10 +840,6 @@
 				BC51340E6DC042F101EC852C /* Features.md in Resources */,
 				7A0F8C83531AC0524598D2AF /* KeyboardShortcuts.md in Resources */,
 				FFEA93AF903CFA3261DD0C56 /* Troubleshooting.md in Resources */,
-				054C45D18234B5AE6A2A3233 /* GettingStarted.md in Resources */,
-				E053530D29423C88386576C8 /* Features.md in Resources */,
-				C76BFA1F8B9FED3E7CEAC4CA /* KeyboardShortcuts.md in Resources */,
-				F552B2A0318CA58997F79EBA /* Troubleshooting.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -865,7 +875,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				AABB05000000000000000002 /* LoadBalancerTests.swift in Sources */,
 				AABB07000000000000000002 /* InferenceEngineTests.swift in Sources */,
 				678CCB7627496E9731B7D734 /* AppSettingsTests.swift in Sources */,
 				AA74C582F22930DF98A0CB7B /* CommandValidatorTests.swift in Sources */,
@@ -893,6 +902,7 @@
 				A8B9CADBECED4E8F96A1B2C3 /* FrameTests.swift in Sources */,
 				7B6C49248D6994137006FF47 /* EditToolTests.swift in Sources */,
 				6EE067F6A165028C5C2ACBE4 /* ToolParameterParsingTests.swift in Sources */,
+				9CA794A93CEC15AB0CA8D99F /* AIKitAdoptionTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -907,10 +917,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				AABB01000000000000000002 /* ModelRegistry.swift in Sources */,
-				AABB02000000000000000002 /* OpenRouterProvider.swift in Sources */,
-				AABB03000000000000000002 /* KeychainStore.swift in Sources */,
-				AABB04000000000000000002 /* LLMBalancer.swift in Sources */,
 				AABB06000000000000000002 /* InferenceEngine.swift in Sources */,
 				E2FCF04057F99E48BF46CCF3 /* CommandValidator.swift in Sources */,
 				A0013163E03EA758655F244E /* ModelSecurityValidator.swift in Sources */,
@@ -994,6 +1000,7 @@
 				E4B3AB2E8C000164965C7E65 /* DiffView.swift in Sources */,
 				25E5A04C4FF7E10017DD8214 /* CommandPalette.swift in Sources */,
 				E47FE47735F21E314B227915 /* OnboardingView.swift in Sources */,
+				EA3185255C7B8D3F3EC95BCA /* AppAI.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1049,7 +1056,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_ASSET_PATHS = "";
 				DEVELOPMENT_TEAM = QRRCB8HB3W;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -1064,7 +1071,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 6.4.0;
+				MARKETING_VERSION = 6.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.local.mlxcode;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -1154,7 +1161,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = "MLX Code Widget/MLX_Code_Widget.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_TEAM = QRRCB8HB3W;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "MLX Code Widget/Info.plist";
@@ -1164,7 +1171,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 6.4.0;
+				MARKETING_VERSION = 6.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.local.mlxcode.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
@@ -1244,7 +1251,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = "MLX Code Widget/MLX_Code_Widget.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_TEAM = QRRCB8HB3W;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "MLX Code Widget/Info.plist";
@@ -1254,7 +1261,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 6.4.0;
+				MARKETING_VERSION = 6.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.local.mlxcode.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
@@ -1272,7 +1279,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_TEAM = QRRCB8HB3W;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -1286,7 +1293,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.2;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 6.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.local.mlxcode.xcodeeditor;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -1307,7 +1314,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_TEAM = QRRCB8HB3W;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -1321,7 +1328,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.2;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 6.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.local.mlxcode.xcodeeditor;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -1344,7 +1351,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_ASSET_PATHS = "";
 				DEVELOPMENT_TEAM = QRRCB8HB3W;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -1359,7 +1366,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 6.4.0;
+				MARKETING_VERSION = 6.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.local.mlxcode;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -1419,6 +1426,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		021BDB4388FFEAF70E957C22 /* XCRemoteSwiftPackageReference "NovaAIKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/kochj23/NovaAIKit.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.0;
+			};
+		};
 		2A5EF90852B06B563B319AD6 /* XCRemoteSwiftPackageReference "mlx-swift" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/ml-explore/mlx-swift";
@@ -1454,10 +1469,30 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		4484FF62D2951025BA8E848D /* NovaAIKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 021BDB4388FFEAF70E957C22 /* XCRemoteSwiftPackageReference "NovaAIKit" */;
+			productName = NovaAIKit;
+		};
 		5BA7AB349C44E6745850757A /* MLXLMCommon */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 588B05B0E11878C953EE0334 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
 			productName = MLXLMCommon;
+		};
+		A1F00000000000000000B001 /* MLXHuggingFace */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 588B05B0E11878C953EE0334 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
+			productName = MLXHuggingFace;
+		};
+		A1F00000000000000000B002 /* HuggingFace */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1F00000000000000000A001 /* XCRemoteSwiftPackageReference "swift-huggingface" */;
+			productName = HuggingFace;
+		};
+		A1F00000000000000000B003 /* Tokenizers */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1F00000000000000000A002 /* XCRemoteSwiftPackageReference "swift-transformers" */;
+			productName = Tokenizers;
 		};
 		B2CDB41D8A69A6A26D70BBE7 /* MLXNN */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -1474,20 +1509,10 @@
 			package = 2A5EF90852B06B563B319AD6 /* XCRemoteSwiftPackageReference "mlx-swift" */;
 			productName = MLX;
 		};
-		A1F00000000000000000B001 /* MLXHuggingFace */ = {
+		F51985B6101FACF8C28104C0 /* NovaAIKitMLX */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 588B05B0E11878C953EE0334 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
-			productName = MLXHuggingFace;
-		};
-		A1F00000000000000000B002 /* HuggingFace */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = A1F00000000000000000A001 /* XCRemoteSwiftPackageReference "swift-huggingface" */;
-			productName = HuggingFace;
-		};
-		A1F00000000000000000B003 /* Tokenizers */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = A1F00000000000000000A002 /* XCRemoteSwiftPackageReference "swift-transformers" */;
-			productName = Tokenizers;
+			package = 021BDB4388FFEAF70E957C22 /* XCRemoteSwiftPackageReference "NovaAIKit" */;
+			productName = NovaAIKitMLX;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

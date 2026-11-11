@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.5.0] - 2026-11-11
+
+### Changed
+- AI: migrated to NovaAIKit 1.0.0 (NovaAIKit + NovaAIKitMLX). Settings › AI is NovaAIKit's settings view: AI on/off, backend picker (Auto, Ollama, MLX, TinyLLM, TinyChat, OpenWebUI, Nova Gateway, OpenRouter, OpenAI), model pickers, editable URLs, Keychain-only keys (`com.jkoch.mlxcode.*`, https only), timeout, Test connection. The app's mlx-swift-lm engine is NovaAIKit's `mlx` backend (in-process, the default), so chat keeps native streaming, tool specs and Stop; every other backend streams through NovaAIKit with Auto failover, retries and timeouts
+- Slash commands (`/review`, `/test`, `/docs`, `/refactor`, `/explain`, `/optimize`, `/plan`) and multi-file transform/generate use the selected backend; context-compaction summaries are validated and fall back to the message's first sentence
+- Chat errors are shown in the transcript ("⚠️ No reply: …") instead of removing the reply; AI off answers with a notice and sends nothing; a loaded MLX model is only required for the MLX backend
+
+### Added
+- `AppAI` (single NovaAI instance), NovaAIKit status indicator in the chat toolbar, `AIKitAdoptionTests` (25 tests: unit, security, retry, performance, integration, functional, frame)
+- One-time migration: the v6.4 balancer's OpenRouter key moves from `com.jordankoch.mlxcode.openrouter` to `com.jkoch.mlxcode.openrouter` (old item deleted after a verified copy); balancer toggles → Auto, custom Nova Gateway URL kept; plaintext AI keys in UserDefaults moved to the Keychain or deleted
+
+### Removed
+- The v6.4 multi-model balancer (`LLMBalancer`, `ModelRegistry`, `LoadBalancer`, `OpenRouterProvider`, `OpenAICompatibleRequest`, `KeychainStore`) and Settings › Balancer; `LoadBalancerTests` replaced by `AIKitAdoptionTests`. No Google/Azure/AWS/IBM backends (never shipped)
+
+### Fixed
+- Build warnings: duplicate Help resources in Copy Bundle Resources, the Xcode extension's Info.plist copied as a resource, widget build number not matching the app
+
 ## [6.4.0] - 2026-11-06
 
 ### Changed

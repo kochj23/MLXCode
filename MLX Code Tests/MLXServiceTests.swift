@@ -11,6 +11,7 @@
 //
 
 import XCTest
+import NovaAIKit
 @testable import MLX_Code
 
 // MARK: - Mock Generator
@@ -250,7 +251,7 @@ final class MLXServiceTests: XCTestCase {
         let endless = MockInferenceGenerator(events: [.chunk("partial ")], streamUntilCancelled: true)
         let service = makeService(endless)
         let vm = ChatViewModel(conversationsDirectory: nil, inference: service)
-        vm.allowLoadBalancing = false
+        vm.ai = AIKitTestSupport.makeAI(NovaAISettings(backend: .mlx))   // in-process engine (native streaming + Stop)
         vm.isModelLoaded = true
         vm.currentConversation = Conversation.new(withFirstMessage: "hello")
 

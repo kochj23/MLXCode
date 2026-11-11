@@ -223,15 +223,8 @@ actor ContextManager {
             return cached
         }
 
-        let prompt = """
-        Summarize this message in one concise sentence:
-
-        \(message.content)
-
-        Focus on the key point or action.
-        """
-
-        let summary = try await MLXService.shared.generate(prompt: prompt)
+        // NovaAIKit: AI off/down or an invalid reply → built-in first-sentence summary.
+        let summary = await AppAI.summarize(message.content).value
         messageSummaries[message.id] = summary
 
         return summary

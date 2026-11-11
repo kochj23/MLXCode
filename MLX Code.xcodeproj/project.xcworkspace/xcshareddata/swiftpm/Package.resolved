@@ -1,5 +1,5 @@
 {
-  "originHash" : "46d8193fe91ecec1a58adc572540d20c94e368d77b3556cc81870f008c4371fe",
+  "originHash" : "933bbd88f18ecf91ee5363aadf501f51925cbb59723f82da5693329bbcb06f69",
   "pins" : [
     {
       "identity" : "eventsource",
@@ -26,6 +26,15 @@
       "state" : {
         "revision" : "3b339ad6e3b3f44c8121ecff5131c7fd55e075e6",
         "version" : "3.32.3"
+      }
+    },
+    {
+      "identity" : "novaaikit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/kochj23/NovaAIKit.git",
+      "state" : {
+        "revision" : "e556e454c7544090680fb9a817fe933a4bd2d6b7",
+        "version" : "1.0.0"
       }
     },
     {

@@ -9,6 +9,7 @@
 import Foundation
 import Combine
 import AppKit
+import NovaAIKit
 
 /// Main view model for the chat interface
 /// Manages conversation state and MLX model interactions
@@ -82,8 +83,8 @@ class ChatViewModel: ObservableObject {
     /// Set by `stopGeneration()`; blocks the agentic tool loop from continuing until
     /// the user starts a new request.
     var stopRequested = false
-    /// Whether the multi-model load balancer may be used (tests pin generation to `inference`).
-    var allowLoadBalancing = true
+    /// The app's NovaAIKit instance (injectable for tests).
+    var ai: NovaAI = AppAI.shared
     private var streamingMessageId: UUID?
     private var generationStartTime: Date?
     private var tokenCount: Int = 0
@@ -356,8 +357,19 @@ class ChatViewModel: ObservableObject {
         // The user pressed Stop: don't let the agentic loop start another turn.
         guard !stopRequested else { return }
 
-        guard isModelLoaded else {
-            errorMessage = "No model is loaded. Please load a model first."
+        // Chat runs in-process (MLX backend: native streaming, tool specs, Stop) or through NovaAIKit (Auto and
+        // every HTTP backend). AI off: answer with a notice, send nothing.
+        let ai = self.ai
+        let inProcess = AppAI.usesInProcessMLX(ai)
+        guard ai.isEnabled else {
+            currentConversation?.addMessage(Message.assistant(AppAI.disabledNotice))
+            statusMessage = "AI is off"
+            if let conversation = currentConversation { saveConversation(conversation) }
+            return
+        }
+
+        guard isModelLoaded || !inProcess else {
+            errorMessage = "No model is loaded. Please load a model first, or pick another backend in Settings › AI."
             return
         }
 
@@ -486,31 +498,31 @@ class ChatViewModel: ObservableObject {
                 }
             }
 
-            // Get response. When any load-balancer toggle is on, spread work across
-            // the healthy enabled pool (all local models + frontier + Nova); the
-            // balancer returns nil when its pool is empty so we fall back cleanly to
-            // the single pinned MLX model — preserving existing behavior when off.
+            // Get response. MLX backend: the in-process engine with real token streaming and native tool specs.
+            // Any other backend (or Auto): NovaAIKit streams the reply with failover, timeouts and retries; tool
+            // calls still work through the text `<tool>` protocol parsed from the reply.
             //
-            // Runs in a stored Task so Stop can cancel it (cancellation propagates into
-            // MLXService, which ends the mlx-swift-lm token stream).
+            // Runs in a stored Task so Stop can cancel it (cancellation propagates into MLXService, which ends
+            // the mlx-swift-lm token stream, or into NovaAIKit, which closes the HTTP stream).
             let inference = self.inference
-            let allowLoadBalancing = self.allowLoadBalancing
-            let task = Task<String, Error> {
-                if allowLoadBalancing, await LLMBalancer.shared.isBalancingEnabled(),
-                   let balanced = try await LLMBalancer.shared.chatCompletionBalanced(
+            let parameters = selectedModel?.parameters ?? ModelParameters()
+            let request = NovaAIRequest(messages: AppAI.novaMessages(optimizedMessages),
+                                        temperature: parameters.temperature, maxTokens: parameters.maxTokens)
+            let task = Task<String, Error> { @MainActor in
+                if inProcess {
+                    return try await inference.chatCompletion(
                         messages: optimizedMessages,
                         parameters: selectedModel?.parameters,
                         tools: toolSpecs,
                         streamHandler: streamHandler
-                   ) {
-                    return balanced
+                    )
                 }
-                return try await inference.chatCompletion(
-                    messages: optimizedMessages,
-                    parameters: selectedModel?.parameters,
-                    tools: toolSpecs,
-                    streamHandler: streamHandler
-                )
+                var text = ""
+                for try await delta in ai.stream(request) {
+                    text += delta
+                    streamHandler(delta)
+                }
+                return text
             }
             generationTask = task
 
@@ -591,9 +603,12 @@ class ChatViewModel: ObservableObject {
             isWaitingForFirstToken = false
             statusMessage = "Generation failed"
 
-            // Remove placeholder message
-            if let messageId = streamingMessageId {
-                currentConversation?.removeMessage(withId: messageId)
+            // Keep the transcript usable: the reply slot shows why it failed (key-free NovaAIKit description).
+            if let messageId = streamingMessageId,
+               let index = currentConversation?.messages.firstIndex(where: { $0.id == messageId }) {
+                let reason = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+                let partial = accumulatedResponse.isEmpty ? "" : accumulatedResponse + "\n\n"
+                currentConversation?.messages[index].content = partial + "⚠️ No reply: \(reason)"
             }
             streamingMessageId = nil
 
