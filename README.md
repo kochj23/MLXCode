@@ -249,8 +249,22 @@ inside the project-context budget. The index builds in the background the first 
 Settings › Model › Speculative Decoding: choose a small draft model from the same family (for example a 0.5B next to
 a 32B) and how many tokens it drafts per round. The main model verifies the draft in one pass through mlx-swift-lm's
 `SpeculativeTokenIterator`, so output is the main model's; only the speed changes. A draft whose tokenizer differs
-is rejected with a reason. The status line shows decode tok/s and the share of drafted tokens accepted. Measured
-numbers are in the [6.6.0 release notes](CHANGELOG.md).
+is rejected with a reason. The status line shows decode tok/s and the share of drafted tokens accepted.
+
+Measured on an Apple Silicon Mac Studio with Qwen2.5-32B-Instruct 4-bit plus a Qwen2.5-0.5B-Instruct 4-bit draft,
+greedy decoding, 256 tokens, median of 3 runs per setting. Other GPU work ran at the same time, so the baseline
+moved between about 15 and 23 tok/s; compare within a row:
+
+| Draft tokens | Main only (tok/s) | Main + draft (tok/s) | Speed-up | Drafts accepted |
+|---|---|---|---|---|
+| 2 | 17.4 | 19.9 | 1.15× | 72% |
+| 3 | 14.6 | 24.7 | 1.69× | 69% |
+| 4 | 23.1 / 15.3 | 29.3 / 20.2 | 1.27× / 1.32× | 63% |
+| 6 | 18.6 | 9.0 | 0.49× (slower) | 54% |
+| 8 | 22.3 | 16.6 | 0.74× (slower) | n/a |
+
+Three or four draft tokens helped (about 1.15–1.7×); six or more made it slower. In every run the output text was
+identical to the main model alone. The default is 4.
 
 ### MCP servers
 
