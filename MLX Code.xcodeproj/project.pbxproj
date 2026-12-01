@@ -33,6 +33,7 @@
 		2DA45644699097CB00971C30 /* PlanModeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 213C79BFAC9ED4E046BCC013 /* PlanModeView.swift */; };
 		2DE1A7E1884B2AA897F3C7BD /* NovaAIKitMLX in Frameworks */ = {isa = PBXBuildFile; productRef = F51985B6101FACF8C28104C0 /* NovaAIKitMLX */; };
 		339D0E1F2A3B4C5D6E7F8192 /* ContextManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D005E0D461771E49D839C575 /* ContextManager.swift */; };
+		33B4ADFBD14BE0D8B0712375 /* CheckpointStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBAFAF0C39D05369D4CF424F /* CheckpointStore.swift */; };
 		340D62553A7C42F2A58D1FEF72A108C1 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 705A916896E647D1B0382ABFCD69A97D /* SettingsView.swift */; };
 		3603B426862ED1AF7B591E9D /* CodeNavigationTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = F723876CB29C9B2490C118FE /* CodeNavigationTool.swift */; };
 		375B23CD55B79FC1C62A5B23 /* MemorySystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2F90FA396C5680D706B96B9 /* MemorySystem.swift */; };
@@ -46,6 +47,7 @@
 		4A4EF7C491BE4E56A5AD5F581F918DCB /* XcodeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2113E8E02AFC404C917BDECE45AD0C31 /* XcodeService.swift */; };
 		4D86DB858DA677E917DF2DFF /* BuildErrorParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7047E47FAE5738E4C3742DD4 /* BuildErrorParserTests.swift */; };
 		4F86F5737C70701EC7B129A3 /* CollapsibleToolResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9DCFE1EB35E1587BE810984 /* CollapsibleToolResultView.swift */; };
+		528BDC9F0E5AFADE88C7587A /* CheckpointTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 636E1B03A449188C682F6671 /* CheckpointTests.swift */; };
 		52B2F7AE0952B6156B32E990 /* LogViewerPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64FB3692EC085C7E8F420ABC /* LogViewerPanel.swift */; };
 		5301C4E5322FAC6C374E71F3 /* PathsSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07F3CD889AF1A1B378575B71 /* PathsSettingsView.swift */; };
 		5C8CB55354307A95FFDCE0F7 /* PlanApplier.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF7AD97A0A346BC31AFC8D8B /* PlanApplier.swift */; };
@@ -237,6 +239,7 @@
 		5D194CFFD68CDA5D646167A5 /* SystemPrompts.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SystemPrompts.swift; path = Tools/SystemPrompts.swift; sourceTree = "<group>"; };
 		5E58FA9A583B64C6FC9C7631 /* KeyboardShortcuts.md */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = net.daringfireball.markdown; name = KeyboardShortcuts.md; path = Help/KeyboardShortcuts.md; sourceTree = "<group>"; };
 		61B7E2C6F89FEDAA54C278A7 /* HelpView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HelpView.swift; sourceTree = "<group>"; };
+		636E1B03A449188C682F6671 /* CheckpointTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CheckpointTests.swift; sourceTree = "<group>"; };
 		64071C1709105BE6194D0570 /* DiffPreviewTool.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = DiffPreviewTool.swift; path = Tools/DiffPreviewTool.swift; sourceTree = "<group>"; };
 		64FB3692EC085C7E8F420ABC /* LogViewerPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogViewerPanel.swift; sourceTree = "<group>"; };
 		6610B63C407D26B6EF1E3F90 /* SessionManager.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SessionManager.swift; path = "MLX Code/Services/SessionManager.swift"; sourceTree = "<group>"; };
@@ -300,6 +303,7 @@
 		C2A880A87D358B8D412A3AE3 /* PlanModeTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlanModeTests.swift; sourceTree = "<group>"; };
 		C2F90FA396C5680D706B96B9 /* MemorySystem.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = MemorySystem.swift; path = Tools/MemorySystem.swift; sourceTree = "<group>"; };
 		C9BCC3943B8F2927A51C67AB /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.0.sdk/System/Library/Frameworks/Cocoa.framework; sourceTree = DEVELOPER_DIR; };
+		CBAFAF0C39D05369D4CF424F /* CheckpointStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CheckpointStore.swift; sourceTree = "<group>"; };
 		CC001DEF012345678901ABCD000033333 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		CD3516CF4FE359150087D766 /* WidgetData.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = WidgetData.swift; path = "MLX Code Widget/WidgetData.swift"; sourceTree = "<group>"; };
 		CE711B1853DA4E2BA36640574B1F559C /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
@@ -537,6 +541,15 @@
 			path = Services;
 			sourceTree = "<group>";
 		};
+		A706D1D2DBDAE7F3C9D4E858 /* Checkpoints */ = {
+			isa = PBXGroup;
+			children = (
+				CBAFAF0C39D05369D4CF424F /* CheckpointStore.swift */,
+			);
+			name = Checkpoints;
+			path = Checkpoints;
+			sourceTree = "<group>";
+		};
 		B2A25436C12B649C6445F047 /* Plan */ = {
 			isa = PBXGroup;
 			children = (
@@ -615,6 +628,7 @@
 				D3042835795E662266B6DDAA /* ProjectIndexTests.swift */,
 				711253F355A8FD03AD149EB1 /* SpeculativeDecodingTests.swift */,
 				6B4980B56026FDFE9FB50272 /* MCPClientTests.swift */,
+				636E1B03A449188C682F6671 /* CheckpointTests.swift */,
 			);
 			name = "MLX Code Tests";
 			path = "MLX Code Tests";
@@ -655,6 +669,7 @@
 				B2A25436C12B649C6445F047 /* Plan */,
 				5197941E21B94C6B4995874B /* Indexing */,
 				C0C5D9F295049693C4CCEE56 /* MCP */,
+				A706D1D2DBDAE7F3C9D4E858 /* Checkpoints */,
 			);
 			path = "MLX Code";
 			sourceTree = "<group>";
@@ -970,6 +985,7 @@
 				C379E134D402A3D291A0C0C5 /* ProjectIndexTests.swift in Sources */,
 				816D3F7DA271AB204793002F /* SpeculativeDecodingTests.swift in Sources */,
 				22585BB0394E4BC6C70070C6 /* MCPClientTests.swift in Sources */,
+				528BDC9F0E5AFADE88C7587A /* CheckpointTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1076,6 +1092,7 @@
 				BA4C9CB25308FA3E32446F33 /* MCPClient.swift in Sources */,
 				691194E1DF8402A08475FAF8 /* MCPManager.swift in Sources */,
 				052F1A563B13E1B578F5F8A6 /* MCPSettingsView.swift in Sources */,
+				33B4ADFBD14BE0D8B0712375 /* CheckpointStore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

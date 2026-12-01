@@ -408,7 +408,10 @@ struct ChatView: View {
                                 MessageRowView(
                                     message: message,
                                     onContinue: shouldShowContinue(message, in: conversation)
-                                        ? { viewModel.continueGeneration() } : nil
+                                        ? { viewModel.continueGeneration() } : nil,
+                                    onRewind: message.role == .user && !viewModel.isGenerating
+                                        ? { viewModel.rewind(to: message) } : nil,
+                                    checkpointedFileCount: message.role == .user ? viewModel.checkpointedFiles(for: message).count : 0
                                 )
                                 .id(message.id)
                             }

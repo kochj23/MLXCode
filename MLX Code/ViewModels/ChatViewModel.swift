@@ -79,6 +79,8 @@ class ChatViewModel: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
     /// Where conversations are persisted. `nil` disables persistence (tests).
     private let conversationsDirectory: URL?
+    /// Where the open conversation's id is remembered for session restore (injectable for tests).
+    private let sessionDefaults: UserDefaults
     /// Inference backend (MLXService.shared in the app; injectable for tests)
     let inference: MLXService
     /// The in-flight generation. Cancelling it stops token generation in MLXService.
@@ -110,10 +112,12 @@ class ChatViewModel: ObservableObject {
     ///   - inference: Inference backend.
     init(
         conversationsDirectory: URL? = ChatViewModel.defaultConversationsDirectory,
-        inference: MLXService = .shared
+        inference: MLXService = .shared,
+        sessionDefaults: UserDefaults = .standard
     ) {
         self.conversationsDirectory = conversationsDirectory
         self.inference = inference
+        self.sessionDefaults = sessionDefaults
 
         // Create directory if needed
         if let conversationsDirectory {
@@ -122,6 +126,12 @@ class ChatViewModel: ObservableObject {
 
         // Load conversations
         loadConversations()
+
+        // Session restore: reopen the conversation that was open when the app quit.
+        if conversationsDirectory != nil, let last = sessionDefaults.string(forKey: Self.lastConversationKey),
+           let conversation = conversations.first(where: { $0.id.uuidString == last }) {
+            currentConversation = conversation
+        }
 
         // Setup auto-save
         setupAutoSave()
@@ -694,7 +704,7 @@ class ChatViewModel: ObservableObject {
 
     /// Saves a conversation to disk
     /// - Parameter conversation: The conversation to save
-    private func saveConversation(_ conversation: Conversation) {
+    func saveConversation(_ conversation: Conversation) {
         guard conversation.isValid() else {
             logWarning("Attempted to save invalid conversation", category: "ChatViewModel")
             return
@@ -719,7 +729,19 @@ class ChatViewModel: ObservableObject {
     }
 
     /// Sets up auto-save for current conversation
+    static let lastConversationKey = "lastConversationId"
+
     private func setupAutoSave() {
+        // Remember which conversation is open (its id only) for session restore.
+        $currentConversation
+            .map { $0?.id }
+            .removeDuplicates()
+            .sink { [weak self] id in
+                guard self?.conversationsDirectory != nil else { return }
+                self?.sessionDefaults.set(id?.uuidString, forKey: Self.lastConversationKey)
+            }
+            .store(in: &cancellables)
+
         // Auto-save when conversation changes
         $currentConversation
             .debounce(for: .seconds(2.0), scheduler: DispatchQueue.main)

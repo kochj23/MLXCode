@@ -82,6 +82,17 @@ class FileOperationsTool: BaseTool {
             let path = try stringParameter(parameters, key: "path")
             let fullPath = resolvePath(path, workingDirectory: context.workingDirectory)
 
+            // Checkpoint whatever this call is about to change, so the turn can be rewound.
+            switch operation {
+            case .write, .edit, .delete, .move:
+                CheckpointStore.shared.record(fullPath)
+            case .read, .list, .copy:
+                break
+            }
+            if operation == .move || operation == .copy, let destination = parameters["destination"] as? String {
+                CheckpointStore.shared.record(resolvePath(destination, workingDirectory: context.workingDirectory))
+            }
+
             // Execute operation
             let result: ToolResult
             switch operation {
