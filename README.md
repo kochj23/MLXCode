@@ -25,6 +25,17 @@ Written by Jordan Koch.
 
 ---
 
+<!-- watch-it-play:start -->
+## See it in action
+
+A narrated tour of MLX Code (Nova's AI voice; all data on screen is synthetic sample data).
+
+**[MLX Code 6.6: Plan mode with hunk-by-hunk diff approval](https://www.youtube.com/watch?v=5_iCv-UjiA4)**
+
+<a href="https://www.youtube.com/watch?v=5_iCv-UjiA4"><img src="https://img.youtube.com/vi/5_iCv-UjiA4/hqdefault.jpg" width="640" alt="MLX Code 6.6: Plan mode with hunk-by-hunk diff approval"></a>
+
+<!-- watch-it-play:end -->
+
 ## Contents
 
 - [Architecture](#architecture)
