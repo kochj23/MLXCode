@@ -67,6 +67,10 @@ struct ChatView: View {
                 formatPermissionErrors: formatPermissionErrors
             ))
             .modifier(KeyboardShortcutsModifier(viewModel: viewModel))
+            .sheet(isPresented: Binding(get: { viewModel.planTask != nil }, set: { if !$0 { viewModel.planTask = nil } })) {
+                PlanModeView(session: PlanSession(task: viewModel.planTask ?? "",
+                                                  root: AppSettings.shared.projectPath ?? AppSettings.shared.workingDirectory))
+            }
             .onAppear {
                 checkPermissionsOnStartup()
             }
@@ -303,6 +307,14 @@ struct ChatView: View {
             }
 
             Spacer()
+
+            // Plan mode: multi-file plan with per-hunk approval
+            Button(action: { viewModel.planTask = "" }) {
+                Label("Plan", systemImage: "list.bullet.clipboard")
+                    .foregroundColor(ModernColors.textPrimary)
+            }
+            .buttonStyle(.plain)
+            .help("Plan mode: the model proposes a multi-file change; approve it hunk by hunk (also /plan <task>)")
 
             // Git helper button
             Button(action: {

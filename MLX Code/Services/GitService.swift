@@ -115,6 +115,17 @@ actor GitService {
         )
     }
 
+    /// Stages `paths` (including deletions) and commits only those paths: anything else already staged stays staged
+    /// and out of this commit.
+    func commitOnly(paths: [String], message: String, in repositoryPath: String) async throws {
+        let validatedPath = try validateRepositoryPath(repositoryPath)
+        let validatedMessage = try validateCommitMessage(message)
+        let files = try validateFilePaths(paths)
+        guard !files.isEmpty else { throw GitError.invalidInput("No files to commit") }
+        _ = try await executeGitCommand(["add", "-A", "--"] + files, in: validatedPath)
+        _ = try await executeGitCommand(["commit", "-m", validatedMessage, "--only", "--"] + files, in: validatedPath)
+    }
+
     /// Stages files for commit
     /// - Parameters:
     ///   - files: Files to stage (relative to repository root)

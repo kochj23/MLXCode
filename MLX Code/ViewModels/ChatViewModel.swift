@@ -71,6 +71,9 @@ class ChatViewModel: ObservableObject {
     /// Tool approval policy (default: auto-approve read-only tools)
     @Published var toolApprovalPolicy: ToolApprovalPolicy = .autoApproveRead
 
+    /// Set to open plan mode (from the toolbar or `/plan <task>`); the value is the initial task text.
+    @Published var planTask: String?
+
     // MARK: - Private Properties
 
     private var cancellables = Set<AnyCancellable>()
@@ -172,6 +175,14 @@ class ChatViewModel: ObservableObject {
     /// Sends a message to the model
     func sendMessage() async {
         guard !userInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return
+        }
+
+        // `/plan <task>` opens plan mode (multi-file plan, per-hunk approval) instead of chatting.
+        let trimmedInput = userInput.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmedInput == "/plan" || trimmedInput.hasPrefix("/plan ") {
+            planTask = String(trimmedInput.dropFirst(5)).trimmingCharacters(in: .whitespaces)
+            userInput = ""
             return
         }
 
