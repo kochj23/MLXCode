@@ -76,6 +76,7 @@ struct ChatView: View {
             }
             .onAppear {
                 checkPermissionsOnStartup()
+                Task { await MCPManager.shared.connectEnabled(projectPath: settings.projectPath ?? settings.workingDirectory) }
             }
     }
 

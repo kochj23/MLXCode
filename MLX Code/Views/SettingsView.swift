@@ -119,6 +119,12 @@ struct SettingsView: View {
                         Label("Tools", systemImage: "hammer")
                     }
 
+                // External MCP tool servers
+                MCPSettingsView()
+                    .tabItem {
+                        Label("MCP", systemImage: "puzzlepiece.extension")
+                    }
+
                 // Advanced settings
                 advancedSettings
                     .tabItem {
