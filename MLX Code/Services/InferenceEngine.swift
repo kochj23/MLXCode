@@ -181,7 +181,10 @@ struct MLXContainerGenerator: InferenceGenerator {
                         continuation.yield(.stats(GenerationStats(
                             promptTokens: info.promptTokenCount, generatedTokens: info.generationTokenCount,
                             promptSeconds: info.promptTime, generateSeconds: info.generateTime,
-                            proposedDraftTokens: info.proposedDraftTokens, acceptedDraftTokens: info.acceptedDraftTokens)))
+                            // MTP models report proposed/accepted directly; a separate draft model reports
+                            // through the speculative-decoding telemetry instead.
+                            proposedDraftTokens: info.proposedDraftTokens ?? info.speculativeDecodingTelemetry?.draftTokenCount,
+                            acceptedDraftTokens: info.acceptedDraftTokens ?? info.speculativeDecodingTelemetry?.acceptedDraftTokenCount)))
                     }
                 }
                 continuation.finish()
