@@ -262,6 +262,7 @@ class ChatViewModel: ObservableObject {
             try await inference.loadModel(model)
             isModelLoaded = true
             statusMessage = "Model loaded: \(model.name)"
+            await attachDraftModel()
 
             logInfo("Model loaded: \(model.name)", category: "ChatViewModel")
         } catch {
@@ -270,6 +271,24 @@ class ChatViewModel: ObservableObject {
             statusMessage = "Model load failed"
 
             logError("Failed to load model: \(error.localizedDescription)", category: "ChatViewModel")
+        }
+    }
+
+    /// Attaches (or detaches) the draft model chosen in Settings for speculative decoding. A draft that can't be
+    /// used leaves the main model running alone and says why.
+    func attachDraftModel() async {
+        let settings = AppSettings.shared
+        guard isModelLoaded, let draft = settings.draftModel, draft.isDownloaded else {
+            await inference.unloadDraftModel()
+            return
+        }
+        do {
+            try await inference.loadDraftModel(draft, numDraftTokens: settings.numDraftTokens)
+            statusMessage += " · draft: \(draft.name)"
+        } catch {
+            statusMessage += " · no speculative decoding"
+            errorMessage = error.localizedDescription
+            logError("Draft model not attached: \(error.localizedDescription)", category: "ChatViewModel")
         }
     }
 
@@ -561,6 +580,14 @@ class ChatViewModel: ObservableObject {
             isWaitingForFirstToken = false
             statusMessage = "Ready"
             streamingMessageId = nil
+
+            // In-process MLX reports exact decode speed (and draft acceptance when speculative decoding is on).
+            if inProcess, let stats = await inference.lastGenerationStats, stats.generatedTokens > 0 {
+                tokensPerSecond = stats.tokensPerSecond
+                if let rate = stats.acceptanceRate {
+                    statusMessage = String(format: "Ready · %.1f tok/s · %.0f%% of drafted tokens accepted", stats.tokensPerSecond, rate * 100)
+                }
+            }
 
             // Update conversation totals
             if let startTime = generationStartTime {

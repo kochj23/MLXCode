@@ -56,6 +56,17 @@ actor MLXService {
     /// Whether the loaded model's tokenizer supports chat templates
     private(set) var hasChatTemplateSupport: Bool = false
 
+    /// Main model container (kept so a draft model can be attached or removed without reloading).
+    private var mainContainer: ModelContainer?
+
+    /// Draft model for speculative decoding, if one is attached.
+    private var draftContainer: ModelContainer?
+    private(set) var draftModel: MLXModel?
+    private var numDraftTokens = 4
+
+    /// Numbers from the most recent generation (tokens/s, draft acceptance).
+    private(set) var lastGenerationStats: GenerationStats?
+
     private init() {
         self.kvCacheSettingsProvider = { await MainActor.run { AppSettings.shared.kvCacheSettings } }
     }
@@ -119,6 +130,9 @@ actor MLXService {
             using: #huggingFaceTokenizerLoader()
         )
 
+        mainContainer = container
+        draftContainer = nil
+        draftModel = nil
         generator = MLXContainerGenerator(container: container)
         loadedModel = model
         isModelLoaded = true
@@ -139,12 +153,55 @@ actor MLXService {
     func unloadModel() async {
         guard isModelLoaded else { return }
         generator = nil
+        mainContainer = nil
+        draftContainer = nil
+        draftModel = nil
         loadedModel = nil
         isModelLoaded = false
         loadedModelContextWindow = nil
         hasChatTemplateSupport = false
         await LogManager.shared.info("Model unloaded", category: "MLX")
     }
+
+    // MARK: - Speculative decoding
+
+    /// Loads `model` as the draft for speculative decoding. The draft must share the main model's tokenizer
+    /// (checked by encoding a probe text with both); otherwise it is rejected and generation stays as it was.
+    func loadDraftModel(_ model: MLXModel, numDraftTokens: Int = 4) async throws {
+        guard let main = mainContainer, let current = loadedModel else { throw MLXServiceError.noModelLoaded }
+        guard model.path != current.path else { throw MLXServiceError.draftIncompatible("the draft must be a different, smaller model") }
+        let directory = URL(fileURLWithPath: (model.path as NSString).expandingTildeInPath)
+        guard FileManager.default.fileExists(atPath: directory.appendingPathComponent("config.json").path) else {
+            throw MLXServiceError.modelNotFound("\(directory.path) (config.json missing)")
+        }
+        guard isSafeTensorsModel(at: directory) else { throw MLXServiceError.unsafeModelFormat(directory.path) }
+
+        let draft = try await LLMModelFactory.shared.loadContainer(from: directory, using: #huggingFaceTokenizerLoader())
+        let probe = "func speculativeDecoding() { // Draft 42 tokens, verify them: ✓ ünïcode"
+        let mainTokens = await main.encode(probe)
+        let draftTokens = await draft.encode(probe)
+        guard Self.tokenizersCompatible(main: mainTokens, draft: draftTokens) else {
+            throw MLXServiceError.draftIncompatible("its tokenizer differs from the main model's")
+        }
+        draftContainer = draft
+        draftModel = model
+        self.numDraftTokens = Self.clampDraftTokens(numDraftTokens)
+        generator = MLXContainerGenerator(container: main, draft: draft, numDraftTokens: self.numDraftTokens)
+        await LogManager.shared.info("Draft model loaded for speculative decoding: \(model.name) (\(self.numDraftTokens) tokens/round)", category: "MLX")
+    }
+
+    /// Detaches the draft model; generation continues with the main model alone.
+    func unloadDraftModel() {
+        draftContainer = nil
+        draftModel = nil
+        if let main = mainContainer { generator = MLXContainerGenerator(container: main) }
+    }
+
+    nonisolated static func tokenizersCompatible(main: [Int], draft: [Int]) -> Bool {
+        !main.isEmpty && main == draft
+    }
+
+    nonisolated static func clampDraftTokens(_ n: Int) -> Int { min(max(n, 1), 16) }
 
     /// Returns the currently loaded model, or nil if none is loaded.
     func getCurrentModel() -> MLXModel? {
@@ -225,6 +282,7 @@ actor MLXService {
 
         // Always cleared, including on cancellation and errors.
         isInferenceRunning = true
+        lastGenerationStats = nil
         defer { isInferenceRunning = false }
 
         try Task.checkCancellation()
@@ -257,6 +315,8 @@ actor MLXService {
                 if textOnly.contains("</tool>") || textOnly.contains("</tool_call>") {
                     break streamLoop
                 }
+            case .stats(let stats):
+                lastGenerationStats = stats
             case .toolCall(let call):
                 // Native tool call: keep consuming so several calls in one turn are captured.
                 let rendered = NativeToolCallFormatter.render(call)
@@ -407,6 +467,7 @@ enum MLXServiceError: LocalizedError {
     case invalidParameters
     case generationFailed(String)
     case unsafeModelFormat(String)
+    case draftIncompatible(String)
 
     var errorDescription: String? {
         switch self {
@@ -424,6 +485,8 @@ enum MLXServiceError: LocalizedError {
             return "The generation parameters are invalid"
         case .generationFailed(let message):
             return "Text generation failed: \(message)"
+        case .draftIncompatible(let reason):
+            return "This draft model can't be used for speculative decoding: \(reason)."
         case .unsafeModelFormat(let path):
             return "Unsafe model format rejected: \(path)\n\nMLX Code only loads SafeTensors (.safetensors) models. PyTorch pickle files (.bin, .pt) are not permitted."
         }
