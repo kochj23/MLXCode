@@ -67,8 +67,16 @@ struct ChatView: View {
                 formatPermissionErrors: formatPermissionErrors
             ))
             .modifier(KeyboardShortcutsModifier(viewModel: viewModel))
+            .sheet(isPresented: Binding(get: { viewModel.planTask != nil }, set: { if !$0 { viewModel.planTask = nil } })) {
+                let root = AppSettings.shared.projectPath ?? AppSettings.shared.workingDirectory
+                PlanModeView(session: PlanSession(task: viewModel.planTask ?? "", root: root, retrieve: { query in
+                    var seen = Set<String>()
+                    return await ProjectIndex.shared.search(query, root: root, limit: 8).map(\.chunk.path).filter { seen.insert($0).inserted }
+                }))
+            }
             .onAppear {
                 checkPermissionsOnStartup()
+                Task { await MCPManager.shared.connectEnabled(projectPath: settings.projectPath ?? settings.workingDirectory) }
             }
     }
 
@@ -304,6 +312,14 @@ struct ChatView: View {
 
             Spacer()
 
+            // Plan mode: multi-file plan with per-hunk approval
+            Button(action: { viewModel.planTask = "" }) {
+                Label("Plan", systemImage: "list.bullet.clipboard")
+                    .foregroundColor(ModernColors.textPrimary)
+            }
+            .buttonStyle(.plain)
+            .help("Plan mode: the model proposes a multi-file change; approve it hunk by hunk (also /plan <task>)")
+
             // Git helper button
             Button(action: {
                 Task {
@@ -392,7 +408,10 @@ struct ChatView: View {
                                 MessageRowView(
                                     message: message,
                                     onContinue: shouldShowContinue(message, in: conversation)
-                                        ? { viewModel.continueGeneration() } : nil
+                                        ? { viewModel.continueGeneration() } : nil,
+                                    onRewind: message.role == .user && !viewModel.isGenerating
+                                        ? { viewModel.rewind(to: message) } : nil,
+                                    checkpointedFileCount: message.role == .user ? viewModel.checkpointedFiles(for: message).count : 0
                                 )
                                 .id(message.id)
                             }

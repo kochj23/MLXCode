@@ -119,6 +119,12 @@ struct SettingsView: View {
                         Label("Tools", systemImage: "hammer")
                     }
 
+                // External MCP tool servers
+                MCPSettingsView()
+                    .tabItem {
+                        Label("MCP", systemImage: "puzzlepiece.extension")
+                    }
+
                 // Advanced settings
                 advancedSettings
                     .tabItem {
@@ -261,6 +267,40 @@ struct SettingsView: View {
                         Stepper("", value: $settings.topK, in: 1...1000, step: 10)
                             .labelsHidden()
                     }
+                }
+
+                Divider()
+
+                // Speculative decoding (mlx-swift-lm SpeculativeTokenIterator)
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("Speculative Decoding")
+                        .font(.headline)
+                        .foregroundColor(.primary)
+
+                    HStack {
+                        Text("Draft model")
+                            .frame(width: 120, alignment: .leading)
+                        Picker("", selection: $settings.draftModelId) {
+                            Text("Off").tag(UUID?.none)
+                            ForEach(settings.availableModels.filter { $0.isDownloaded && $0.id != settings.selectedModel?.id }) { model in
+                                Text(model.name).tag(UUID?.some(model.id))
+                            }
+                        }
+                        .labelsHidden()
+                        .frame(maxWidth: 260)
+                    }
+                    HStack {
+                        Text("Draft tokens")
+                            .frame(width: 120, alignment: .leading)
+                        Text("\(settings.numDraftTokens)")
+                            .foregroundColor(.secondary)
+                            .frame(width: 60, alignment: .trailing)
+                        Stepper("", value: $settings.numDraftTokens, in: 1...16)
+                            .labelsHidden()
+                    }
+                    Text("A small model from the same family (same tokenizer, e.g. a 0.5B next to a 32B) drafts tokens that the main model verifies in one pass. Output is unchanged; speed depends on how often the drafts are accepted. Applies the next time a model is loaded. Not used with a Max KV Size (rotating cache).")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
                 }
 
                 Divider()

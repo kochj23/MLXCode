@@ -46,6 +46,14 @@ class AppSettings: ObservableObject {
     /// Prompt prefill step size in tokens. 0 = model default.
     @Published var prefillStepSize: Int = KVCacheSettings.default.prefillStepSize
 
+    /// Draft model for speculative decoding (id of one of `availableModels`; nil = off).
+    @Published var draftModelId: UUID?
+
+    /// Tokens the draft proposes per verification round (1...16).
+    @Published var numDraftTokens: Int = 4
+
+    var draftModel: MLXModel? { draftModelId.flatMap { id in availableModels.first { $0.id == id } } }
+
     /// KV-cache settings snapshot passed to MLXService for every generation.
     var kvCacheSettings: KVCacheSettings {
         KVCacheSettings(bits: kvCacheBits, maxSize: maxKVSize, prefillStepSize: prefillStepSize).sanitized()
@@ -139,6 +147,8 @@ class AppSettings: ObservableObject {
         static let kvCacheBits = "kvCacheBits"
         static let maxKVSize = "maxKVSize"
         static let prefillStepSize = "prefillStepSize"
+        static let draftModelId = "draftModelId"
+        static let numDraftTokens = "numDraftTokens"
         static let pythonPath = "pythonPath"
         static let theme = "theme"
         static let fontSize = "fontSize"
@@ -268,6 +278,12 @@ class AppSettings: ObservableObject {
             prefillStepSize = stored.prefillStepSize
         }
 
+        // Speculative decoding
+        draftModelId = userDefaults.string(forKey: Keys.draftModelId).flatMap(UUID.init(uuidString:))
+        if userDefaults.object(forKey: Keys.numDraftTokens) != nil {
+            numDraftTokens = MLXService.clampDraftTokens(userDefaults.integer(forKey: Keys.numDraftTokens))
+        }
+
         // Load python path with validation
         if let path = userDefaults.string(forKey: Keys.pythonPath), !path.isEmpty {
             pythonPath = path
@@ -380,6 +396,8 @@ class AppSettings: ObservableObject {
         userDefaults.set(kvCacheBits, forKey: Keys.kvCacheBits)
         userDefaults.set(maxKVSize, forKey: Keys.maxKVSize)
         userDefaults.set(prefillStepSize, forKey: Keys.prefillStepSize)
+        userDefaults.set(draftModelId?.uuidString, forKey: Keys.draftModelId)
+        userDefaults.set(numDraftTokens, forKey: Keys.numDraftTokens)
         userDefaults.set(pythonPath, forKey: Keys.pythonPath)
         userDefaults.set(theme.rawValue, forKey: Keys.theme)
         userDefaults.set(fontSize, forKey: Keys.fontSize)
@@ -426,6 +444,8 @@ class AppSettings: ObservableObject {
         kvCacheBits = KVCacheSettings.default.bits
         maxKVSize = KVCacheSettings.default.maxSize
         prefillStepSize = KVCacheSettings.default.prefillStepSize
+        draftModelId = nil
+        numDraftTokens = 4
         pythonPath = "/usr/bin/python3"
         theme = .system
         fontSize = 14.0
@@ -588,6 +608,11 @@ class AppSettings: ObservableObject {
             .store(in: &cancellables)
 
         Publishers.Merge3($kvCacheBits.dropFirst(), $maxKVSize.dropFirst(), $prefillStepSize.dropFirst())
+            .debounce(for: .seconds(1.0), scheduler: DispatchQueue.main)
+            .sink { [weak self] _ in self?.saveSettings() }
+            .store(in: &cancellables)
+
+        Publishers.Merge($draftModelId.dropFirst().map { _ in () }, $numDraftTokens.dropFirst().map { _ in () })
             .debounce(for: .seconds(1.0), scheduler: DispatchQueue.main)
             .sink { [weak self] _ in self?.saveSettings() }
             .store(in: &cancellables)

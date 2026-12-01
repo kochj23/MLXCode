@@ -1,0 +1,10 @@
+// ThirdPartyWarnings.xcconfig
+//
+// mlx-swift's bundled Metal kernels (Cmlx/mlx-generated/metal) use C++17 syntax that the Metal compiler reports as
+// -Wc++17-extensions when it compiles them for macOS 14. That is upstream code we don't patch, so this silences
+// exactly that diagnostic, for every target, when passed as XCODE_XCCONFIG_FILE:
+//
+//   XCODE_XCCONFIG_FILE=Config/ThirdPartyWarnings.xcconfig xcodebuild -project "MLX Code.xcodeproj" ...
+//
+// Nothing else is suppressed: Swift and the app's own code still build with zero warnings on their own.
+MTL_COMPILER_FLAGS = $(inherited) -Wno-c++17-extensions

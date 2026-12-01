@@ -70,6 +70,8 @@ enum ToolApprovalPolicy: String, CaseIterable, Identifiable {
 
     /// Check if a tool call should be auto-approved under this policy
     func shouldAutoApprove(toolName: String, parameters: [String: Any]) -> Bool {
+        // MCP tools come from untrusted servers: only the user's per-tool "always allow" skips the prompt.
+        if MCPApprovals.isMCPTool(toolName) { return MCPApprovals.isAllowed(toolName) }
         switch self {
         case .alwaysAsk:
             return false

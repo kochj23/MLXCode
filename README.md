@@ -5,8 +5,8 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Swift](https://img.shields.io/badge/Swift-5.9%2B-orange)
 ![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-M1%20%7C%20M2%20%7C%20M3%20%7C%20M4-silver)
-![Tests](https://img.shields.io/badge/tests-575-brightgreen)
-![Version](https://img.shields.io/badge/version-6.5.0-informational)
+![Tests](https://img.shields.io/badge/tests-617-brightgreen)
+![Version](https://img.shields.io/badge/version-6.6.0-informational)
 
 A local AI coding assistant for macOS, powered by Apple MLX. By default nothing leaves your Mac: the model runs
 in-process on your GPU. When you want more, the same chat can use Ollama, TinyLLM, TinyChat, OpenWebUI, the Nova
@@ -15,7 +15,11 @@ Gateway, OpenRouter or OpenAI through [NovaAIKit](https://github.com/kochj23/Nov
 MLX Code runs language models directly on Apple Silicon using [mlx-swift](https://github.com/ml-explore/mlx-swift)
 and [mlx-swift-lm](https://github.com/ml-explore/mlx-swift-lm) 3.x. It provides a chat interface with 14 built-in
 tools that can read files, search code, run shell commands, build Xcode projects, manage Git repos and work with
-GitHub.
+GitHub, plus any tools from MCP servers you connect.
+
+**New in 6.6:** plan mode with per-hunk approval on a git branch, a local embeddings index that feeds relevant code
+into chat automatically, speculative decoding with a draft model, an MCP client, and per-turn file checkpoints with
+rewind and session restore.
 
 Written by Jordan Koch.
 
@@ -57,10 +61,23 @@ graph TB
         CodeAnalysisVM["CodeAnalysisViewModel"]
     end
 
-    subgraph Tools["Tool Execution Layer - 14 tools"]
+    subgraph Tools["Tool Execution Layer - 14 tools + MCP"]
         direction LR
         Core["Core: File Ops, Bash, Grep, Glob, Edit"]
         Dev["Dev: Xcode, Git, GitHub, Code Nav,<br/>Code Analysis, Error Diagnosis,<br/>Test Gen, Diff Preview, Help"]
+        MCPTools["mcp__server__tool<br/>(per-tool approval)"]
+    end
+
+    subgraph Agentic["Plan, index, checkpoints"]
+        Plan["PlanSession<br/>hunks → git branch + commit"]
+        Index["ProjectIndex (actor)<br/>NaturalLanguage embeddings"]
+        Checkpoints["CheckpointStore<br/>per-turn file snapshots"]
+    end
+
+    subgraph MCP["MCP client"]
+        MCPManager["MCPManager"]
+        MCPConn["MCPConnection (stdio JSON-RPC)"]
+        Sandbox["sandbox-exec<br/>writes: project, temp, caches"]
     end
 
     subgraph AI["AI layer"]
@@ -73,6 +90,7 @@ graph TB
         MLXService["MLXService (actor)"]
         Generator["InferenceGenerator (protocol)"]
         MLXLM["mlx-swift-lm 3.x ModelContainer"]
+        Draft["Draft model<br/>SpeculativeTokenIterator"]
         ContextManager["ContextManager (actor)"]
         UserMemories["UserMemories (actor)"]
     end
@@ -110,7 +128,15 @@ graph TB
     Kit --> Remote
     Kit --> Keychain
     MLXService --> Generator --> MLXLM
+    Generator -.->|"speculative decoding"| Draft
     ContextManager --> AppAI
+    ContextManager --> Index
+    ChatVM --> Plan
+    Plan --> AppAI
+    Plan --> Index
+    Tools --> Checkpoints
+    MCPTools --> MCPManager --> MCPConn --> Sandbox
+    MCPManager --> Keychain
     Views -.-> External
     NovaAPI --> ChatVM
 ```
@@ -191,6 +217,61 @@ flowchart LR
   with weights and configs.
 - **Context detection**: the context window is read from `config.json`, including nested `text_config`.
 
+### Plan mode with per-hunk approval
+
+Click **Plan** in the toolbar (or type `/plan <task>`). The selected AI backend proposes a summary, the steps and the
+complete new contents of every file it wants to change; MLX Code turns each file into a line diff and shows every
+hunk with a checkbox. Apply writes only the accepted hunks, on a new `mlxcode/plan-<time>` branch as a single commit
+that contains only the plan's files. Files named in the task and matches from the project index are sent as
+context. Plan paths can't be absolute, contain `..`, touch `.git` or escape the project through a symlink.
+
+```mermaid
+flowchart LR
+    Task["Task + context files"] --> Model["AI backend"]
+    Model --> Parse["PlanParser<br/>SUMMARY / STEPS / FILE blocks"]
+    Parse --> Diff["LineDiff → hunks"]
+    Diff --> Review["Accept / reject each hunk"]
+    Review --> Branch["git checkout -b mlxcode/plan-…"]
+    Branch --> Write["Write accepted hunks"]
+    Write --> Commit["git commit --only plan files"]
+```
+
+### Project index (local embeddings)
+
+Source files are split into ~40-line chunks and embedded on-device with Apple's NaturalLanguage sentence embedding
+(identifiers are split into words first); nothing leaves the Mac. Ranking is cosine similarity plus a bonus for exact
+identifier matches. When a project is set, chat adds the best-matching code for your latest message to the context,
+inside the project-context budget. The index builds in the background the first time and refreshes incrementally
+(unchanged files are reused); build folders are skipped and symlinks are never followed.
+
+### Speculative decoding
+
+Settings › Model › Speculative Decoding: choose a small draft model from the same family (for example a 0.5B next to
+a 32B) and how many tokens it drafts per round. The main model verifies the draft in one pass through mlx-swift-lm's
+`SpeculativeTokenIterator`, so output is the main model's; only the speed changes. A draft whose tokenizer differs
+is rejected with a reason. The status line shows decode tok/s and the share of drafted tokens accepted. Measured
+numbers are in the [6.6.0 release notes](CHANGELOG.md).
+
+### MCP servers
+
+Settings › MCP connects [Model Context Protocol](https://modelcontextprotocol.io) servers over stdio (for example
+`npx -y <server-package>` or `uvx <server>`). Their tools show up as `mcp__<server>__<tool>` next to the built-in
+tools. MCP servers are treated as untrusted:
+
+- they start with a minimal environment; any variables you give them (API keys) are stored in the Keychain
+- by default they run under `sandbox-exec` with file writes limited to the project, temp folders and package caches
+- messages are capped at 4 MB, requests time out after 30 s, and stderr is never logged
+- tool output is truncated and handed to the model labelled as untrusted data
+- every MCP tool asks before it runs, even with "Auto-approve All", until you tick **always allow** for that tool
+
+### Checkpoints, rewind and session restore
+
+Before `file_operations` or `diff_preview` changes a file, its current bytes are saved under the user message that
+started the turn. **Rewind to here** on a user message restores every file touched in that turn or later, removes
+files those turns created, cuts the conversation back and puts your message back in the input box. Shell commands
+run through the bash tool, directories and files over 10 MB aren't tracked. The conversation you had open is
+reopened at launch.
+
 ### 14 built-in tools
 
 | Tool | Purpose | Tier |
@@ -210,7 +291,8 @@ flowchart LR
 | **Diff Preview** | Show before/after file changes | Dev |
 | **Help** | List available commands and usage | Dev |
 
-Read-only tools auto-approve. Write and execute tools need confirmation.
+Read-only tools auto-approve. Write and execute tools need confirmation. MCP tools always ask unless you allow that
+specific tool.
 
 ### Slash commands
 
@@ -252,7 +334,8 @@ View and create issues, list and create PRs, manage branches, scan for exposed c
 - Automatic message compaction when the context fills up; message summaries come from the AI backend and fall back
   to the message's first sentence when AI is off or unavailable
 - Live context-window usage bar
-- Project context auto-included when a workspace is open
+- Project context auto-included when a workspace is open, including the most relevant code from the local
+  embeddings index
 
 ### Syntax highlighting
 
@@ -361,7 +444,7 @@ the same routing as the UI (selected backend, AI on/off).
 
 ### From DMG
 
-1. Get `MLXCode-v6.5.0-build10.dmg` (Releases, or `/Volumes/Data/xcode/binaries/<date>-MLXCode-v6.5.0/`).
+1. Get `MLX Code-v6.6.0-build11.dmg` from Releases.
 2. Open it and drag **MLX Code** into **Applications**.
 3. Launch it, download a model from Settings › Model (or pick another backend in Settings › AI).
 
@@ -390,7 +473,9 @@ open "MLX Code.xcodeproj"   # resolves mlx-swift, mlx-swift-lm, swift-huggingfac
 ```
 
 Command-line builds must pass `-skipMacroValidation -skipPackagePluginValidation` (mlx-swift-lm's
-`#huggingFaceTokenizerLoader()` is a Swift macro):
+`#huggingFaceTokenizerLoader()` is a Swift macro), or trust the macro once in Xcode (Trust & Enable).
+mlx-swift's bundled Metal kernels produce `-Wc++17-extensions` notes; `Config/ThirdPartyWarnings.xcconfig` silences
+exactly those for a zero-warning build: `XCODE_XCCONFIG_FILE=Config/ThirdPartyWarnings.xcconfig xcodebuild …`.
 
 ```bash
 xcodebuild -project "MLX Code.xcodeproj" -scheme "MLX Code" -configuration Release \
@@ -411,6 +496,11 @@ Pinned dependency versions are committed in
   remote backend
 - **Keys in the Keychain only** (`com.jkoch.mlxcode.*`), never in UserDefaults, files or the environment; refused over
   plain http; never logged
+- **MCP servers are untrusted**: minimal environment, Keychain-stored variables, `sandbox-exec` write limits by
+  default, size limits and timeouts, output labelled untrusted, per-tool approval
+- **Plan mode** only writes inside the project (no absolute paths, `..`, `.git` or symlink escapes) and commits only
+  the plan's files
+- **Checkpoints and the project index** are stored owner-only (0600) in Application Support
 - **CommandValidator** blocks dangerous shell patterns (rm -rf, fork bombs, sudo, eval, curl|sh)
 - **ModelSecurityValidator** enforces SafeTensors-only and verifies hashes via CryptoKit
 - **Nova API** binds to loopback, requires a bearer token for POST/DELETE, no wildcard CORS
@@ -430,11 +520,14 @@ Pinned dependency versions are committed in
 
 ## Test Suite
 
-575 tests across 28 files: models, services, security, context budgeting, build parsing, Keychain, tool registry,
+617 tests across 33 files: models, services, security, context budgeting, build parsing, Keychain, tool registry,
 JSON repair, prompt templates, source-level security scans, the inference engine (parameter mapping,
 Stop/cancellation, native tool calls, download patterns, catalog, context parsing) via a mock generator, and the
 NovaAIKit integration (`AIKitAdoptionTests`: unit, security, retry, performance, integration, functional and frame
-tests with a stub URLProtocol and in-memory Keychain; no network, no real keys, no model download).
+tests with a stub URLProtocol and in-memory Keychain; no network, no real keys, no model download). 6.6 adds plan
+mode (parsing, hunks, path validation, a real throwaway git repo), the project index (real NaturalLanguage
+embeddings), speculative decoding, the MCP client (a scripted stdio server, the write sandbox, environment and
+approval rules) and checkpoints/rewind/session restore.
 
 ```bash
 xcodebuild -project "MLX Code.xcodeproj" -scheme "MLX Code" \
@@ -449,12 +542,22 @@ TEST_RUNNER_MLXCODE_INTEGRATION=1 TEST_RUNNER_MLXCODE_MODEL_PATH=/path/to/mlx-mo
   -skipMacroValidation -only-testing:"MLX Code Tests/MLXServiceTests/testIntegrationLoadAndStreamRealModel" test
 ```
 
+Speculative decoding benchmark (opt-in, real local models; also checks greedy output is unchanged):
+
+```bash
+TEST_RUNNER_MLXCODE_INTEGRATION=1 TEST_RUNNER_MLXCODE_MODEL_PATH=/path/to/main-model \
+TEST_RUNNER_MLXCODE_DRAFT_PATH=/path/to/draft-model \
+  xcodebuild -project "MLX Code.xcodeproj" -scheme "MLX Code" -destination "platform=macOS" \
+  -skipMacroValidation -only-testing:"MLX Code Tests/SpeculativeDecodingTests/testBenchmarkSpeculativeDecoding" test
+```
+
 ---
 
 ## Version History
 
 | Version | Date | Highlights |
 |---|---|---|
+| 6.6.0 | 2026-12-01 | Plan mode with per-hunk approval on a git branch, local embeddings project index with automatic context, speculative decoding with a draft model, MCP client (sandboxed, per-tool approval), per-turn file checkpoints with rewind, session restore |
 | 6.5.0 | 2026-11-11 | AI moved to NovaAIKit 1.0.0: AI on/off, 9-way backend picker with Auto failover, in-process MLX as the `mlx` backend, Keychain-only keys (`com.jkoch.mlxcode.*`), status indicator, validated summaries with built-in fallback; the v6.4 balancer, OpenRouter client and KeychainStore removed |
 | 6.4.0 | 2026-11-06 | mlx-swift-lm 3.32 / mlx-swift 0.32.3, real Stop, native tool calling, KV-cache settings, min-p, model catalog refresh, complete tokenizer downloads; multi-model load balancer |
 | 6.3.0 | 2026-03-04 | Native model downloads, tool-call reliability, Xcode Source Editor Extension |

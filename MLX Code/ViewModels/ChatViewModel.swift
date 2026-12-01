@@ -71,11 +71,16 @@ class ChatViewModel: ObservableObject {
     /// Tool approval policy (default: auto-approve read-only tools)
     @Published var toolApprovalPolicy: ToolApprovalPolicy = .autoApproveRead
 
+    /// Set to open plan mode (from the toolbar or `/plan <task>`); the value is the initial task text.
+    @Published var planTask: String?
+
     // MARK: - Private Properties
 
     private var cancellables = Set<AnyCancellable>()
     /// Where conversations are persisted. `nil` disables persistence (tests).
     private let conversationsDirectory: URL?
+    /// Where the open conversation's id is remembered for session restore (injectable for tests).
+    private let sessionDefaults: UserDefaults
     /// Inference backend (MLXService.shared in the app; injectable for tests)
     let inference: MLXService
     /// The in-flight generation. Cancelling it stops token generation in MLXService.
@@ -107,10 +112,12 @@ class ChatViewModel: ObservableObject {
     ///   - inference: Inference backend.
     init(
         conversationsDirectory: URL? = ChatViewModel.defaultConversationsDirectory,
-        inference: MLXService = .shared
+        inference: MLXService = .shared,
+        sessionDefaults: UserDefaults = .standard
     ) {
         self.conversationsDirectory = conversationsDirectory
         self.inference = inference
+        self.sessionDefaults = sessionDefaults
 
         // Create directory if needed
         if let conversationsDirectory {
@@ -119,6 +126,12 @@ class ChatViewModel: ObservableObject {
 
         // Load conversations
         loadConversations()
+
+        // Session restore: reopen the conversation that was open when the app quit.
+        if conversationsDirectory != nil, let last = sessionDefaults.string(forKey: Self.lastConversationKey),
+           let conversation = conversations.first(where: { $0.id.uuidString == last }) {
+            currentConversation = conversation
+        }
 
         // Setup auto-save
         setupAutoSave()
@@ -172,6 +185,14 @@ class ChatViewModel: ObservableObject {
     /// Sends a message to the model
     func sendMessage() async {
         guard !userInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return
+        }
+
+        // `/plan <task>` opens plan mode (multi-file plan, per-hunk approval) instead of chatting.
+        let trimmedInput = userInput.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmedInput == "/plan" || trimmedInput.hasPrefix("/plan ") {
+            planTask = String(trimmedInput.dropFirst(5)).trimmingCharacters(in: .whitespaces)
+            userInput = ""
             return
         }
 
@@ -251,6 +272,7 @@ class ChatViewModel: ObservableObject {
             try await inference.loadModel(model)
             isModelLoaded = true
             statusMessage = "Model loaded: \(model.name)"
+            await attachDraftModel()
 
             logInfo("Model loaded: \(model.name)", category: "ChatViewModel")
         } catch {
@@ -259,6 +281,24 @@ class ChatViewModel: ObservableObject {
             statusMessage = "Model load failed"
 
             logError("Failed to load model: \(error.localizedDescription)", category: "ChatViewModel")
+        }
+    }
+
+    /// Attaches (or detaches) the draft model chosen in Settings for speculative decoding. A draft that can't be
+    /// used leaves the main model running alone and says why.
+    func attachDraftModel() async {
+        let settings = AppSettings.shared
+        guard isModelLoaded, let draft = settings.draftModel, draft.isDownloaded else {
+            await inference.unloadDraftModel()
+            return
+        }
+        do {
+            try await inference.loadDraftModel(draft, numDraftTokens: settings.numDraftTokens)
+            statusMessage += " · draft: \(draft.name)"
+        } catch {
+            statusMessage += " · no speculative decoding"
+            errorMessage = error.localizedDescription
+            logError("Draft model not attached: \(error.localizedDescription)", category: "ChatViewModel")
         }
     }
 
@@ -551,6 +591,14 @@ class ChatViewModel: ObservableObject {
             statusMessage = "Ready"
             streamingMessageId = nil
 
+            // In-process MLX reports exact decode speed (and draft acceptance when speculative decoding is on).
+            if inProcess, let stats = await inference.lastGenerationStats, stats.generatedTokens > 0 {
+                tokensPerSecond = stats.tokensPerSecond
+                if let rate = stats.acceptanceRate {
+                    statusMessage = String(format: "Ready · %.1f tok/s · %.0f%% of drafted tokens accepted", stats.tokensPerSecond, rate * 100)
+                }
+            }
+
             // Update conversation totals
             if let startTime = generationStartTime {
                 let elapsed = Date().timeIntervalSince(startTime)
@@ -656,7 +704,7 @@ class ChatViewModel: ObservableObject {
 
     /// Saves a conversation to disk
     /// - Parameter conversation: The conversation to save
-    private func saveConversation(_ conversation: Conversation) {
+    func saveConversation(_ conversation: Conversation) {
         guard conversation.isValid() else {
             logWarning("Attempted to save invalid conversation", category: "ChatViewModel")
             return
@@ -681,7 +729,19 @@ class ChatViewModel: ObservableObject {
     }
 
     /// Sets up auto-save for current conversation
+    static let lastConversationKey = "lastConversationId"
+
     private func setupAutoSave() {
+        // Remember which conversation is open (its id only) for session restore.
+        $currentConversation
+            .map { $0?.id }
+            .removeDuplicates()
+            .sink { [weak self] id in
+                guard self?.conversationsDirectory != nil else { return }
+                self?.sessionDefaults.set(id?.uuidString, forKey: Self.lastConversationKey)
+            }
+            .store(in: &cancellables)
+
         // Auto-save when conversation changes
         $currentConversation
             .debounce(for: .seconds(2.0), scheduler: DispatchQueue.main)

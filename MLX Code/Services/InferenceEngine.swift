@@ -47,6 +47,25 @@ enum InferenceEvent: @unchecked Sendable {
     case chunk(String)
     /// Natively parsed tool call
     case toolCall(NativeToolCall)
+    /// End-of-generation numbers from mlx-swift-lm
+    case stats(GenerationStats)
+}
+
+/// Throughput and speculative-decoding counters for one generation.
+struct GenerationStats: Sendable, Equatable {
+    var promptTokens: Int
+    var generatedTokens: Int
+    var promptSeconds: Double
+    var generateSeconds: Double
+    /// Draft tokens proposed / accepted (nil when generation was not speculative).
+    var proposedDraftTokens: Int?
+    var acceptedDraftTokens: Int?
+
+    var tokensPerSecond: Double { generateSeconds > 0 ? Double(generatedTokens) / generateSeconds : 0 }
+    var acceptanceRate: Double? {
+        guard let p = proposedDraftTokens, let a = acceptedDraftTokens, p > 0 else { return nil }
+        return Double(a) / Double(p)
+    }
 }
 
 /// What to feed the model.
@@ -79,6 +98,30 @@ protocol InferenceGenerator: Sendable {
 /// Wraps an mlx-swift-lm `ModelContainer`.
 struct MLXContainerGenerator: InferenceGenerator {
     let container: ModelContainer
+    /// Optional small model that drafts tokens for speculative decoding (same tokenizer as `container`).
+    var draft: ModelContainer? = nil
+    var numDraftTokens: Int = 4
+
+    /// Carries non-Sendable mlx values across the container's isolation (same pattern as mlx-swift-lm's own box).
+    private final class Box<T>: @unchecked Sendable {
+        var value: T?
+        init(_ value: T) { self.value = value }
+        func take() -> T { defer { value = nil }; return value! }
+    }
+
+    /// Speculative generation: the draft proposes `numDraftTokens` tokens, the main model verifies them in one
+    /// pass. Output is what the main model alone would produce; only the speed changes.
+    private func speculative(_ input: LMInput, draft: ModelContainer, request: InferenceRequest) async throws -> AsyncStream<Generation> {
+        let draftModel = await draft.perform { context in Box(context.model) }
+        let inputBox = Box(input)
+        let tools = request.tools
+        let parameters = request.parameters
+        let n = numDraftTokens
+        return try await container.perform { context in
+            try MLXLMCommon.generate(input: inputBox.take(), parameters: parameters, context: context,
+                                     draftModel: draftModel.take(), numDraftTokens: n, tools: tools)
+        }
+    }
 
     func generate(_ request: InferenceRequest) async throws -> AsyncStream<InferenceEvent> {
         let lmInput: LMInput
@@ -100,11 +143,25 @@ struct MLXContainerGenerator: InferenceGenerator {
             }
         }
 
-        let upstream = try await container.generate(
-            input: lmInput,
-            parameters: request.parameters,
-            tools: request.tools
-        )
+        let upstream: AsyncStream<Generation>
+        if let draft {
+            do {
+                upstream = try await speculative(lmInput, draft: draft, request: request)
+            } catch {
+                // e.g. a rotating (max-size) KV cache cannot be trimmed after rejected drafts.
+                await SecureLogger.shared.warning(
+                    "Speculative decoding unavailable (\(error.localizedDescription)); using the main model alone",
+                    category: "MLXService"
+                )
+                upstream = try await container.generate(input: lmInput, parameters: request.parameters, tools: request.tools)
+            }
+        } else {
+            upstream = try await container.generate(
+                input: lmInput,
+                parameters: request.parameters,
+                tools: request.tools
+            )
+        }
 
         return AsyncStream { continuation in
             let pump = Task {
@@ -120,8 +177,11 @@ struct MLXContainerGenerator: InferenceGenerator {
                             "Rejected tool call (\(rejected.reason)): \(rejected.rawTextPreview.prefix(120))",
                             category: "MLXService"
                         )
-                    case .info:
-                        break
+                    case .info(let info):
+                        continuation.yield(.stats(GenerationStats(
+                            promptTokens: info.promptTokenCount, generatedTokens: info.generationTokenCount,
+                            promptSeconds: info.promptTime, generateSeconds: info.generateTime,
+                            proposedDraftTokens: info.proposedDraftTokens, acceptedDraftTokens: info.acceptedDraftTokens)))
                     }
                 }
                 continuation.finish()

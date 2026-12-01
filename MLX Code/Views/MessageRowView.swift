@@ -20,6 +20,10 @@ struct MessageRowView: View {
     @State private var showingCopyConfirmation = false
     @State private var toolCallExpanded = false
     var onContinue: (() -> Void)? = nil
+    /// User messages: rewind the conversation (and the files tools changed since) to just before this message.
+    var onRewind: (() -> Void)? = nil
+    /// How many files tools changed during this turn (shown on the rewind button).
+    var checkpointedFileCount = 0
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -37,6 +41,16 @@ struct MessageRowView: View {
                 // Actions
                 if message.role == .assistant {
                     actions
+                }
+                if message.role == .user, let onRewind {
+                    Button(action: onRewind) {
+                        Label(checkpointedFileCount > 0 ? "Rewind to here (restore \(checkpointedFileCount) file\(checkpointedFileCount == 1 ? "" : "s"))" : "Rewind to here",
+                              systemImage: "clock.arrow.circlepath")
+                            .font(.caption)
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundColor(.secondary)
+                    .help("Restore files changed by tools from this turn on, remove this and later messages, and put this message back in the input box")
                 }
             }
 

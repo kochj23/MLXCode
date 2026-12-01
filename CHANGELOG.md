@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.6.0] - 2026-12-01
+
+### Added
+- **Plan mode** (toolbar **Plan** or `/plan <task>`): the selected AI backend proposes a summary, steps and the complete new contents of each file; MLX Code diffs each file into hunks that you accept or reject one by one. Accepted hunks are written on a new `mlxcode/plan-<time>` git branch as one commit containing only the plan's files (anything else you had staged stays staged). Plan paths are validated: no absolute paths, `..`, `.git` or symlinks that leave the project. With AI off nothing is sent
+- **Project index with local embeddings**: source files are cut into ~40-line chunks and embedded on-device with Apple's NaturalLanguage sentence embedding; search is cosine similarity (Accelerate) plus a bonus for exact identifier matches. Chat automatically adds the best-matching code for your latest request to the context (within the project-context budget); the index builds and refreshes incrementally in the background, skips build folders and never follows symlinks. Plan mode uses it to choose context files; `/index` builds it. Stored owner-only as JSON in Application Support
+- **Speculative decoding** (Settings › Model): pick a small draft model from the same family and the number of draft tokens per round (1–16). The draft must tokenize a probe text exactly like the main model or it is rejected with a reason. Uses mlx-swift-lm's `SpeculativeTokenIterator`; with a rotating (max-size) KV cache it falls back to normal generation. The status line shows exact decode tok/s and the share of drafted tokens accepted
+- **MCP client** (Settings › MCP): Model Context Protocol servers over stdio. Their tools are registered next to the 14 built-in tools as `mcp__<server>__<tool>`. Servers are untrusted: minimal environment, per-server variables stored in the Keychain, file writes limited by `sandbox-exec` to the project, temp folders and package caches (on by default), 4 MB message limit, 30 s timeouts, stderr never logged, output truncated and labelled as untrusted. Every MCP tool asks before it runs, even under "Auto-approve All", until you tick "always allow" for that one tool
+- **Checkpoints and rewind**: before `file_operations` or `diff_preview` changes a file, its bytes are saved under the user turn that asked for it. "Rewind to here" on any user message restores the files touched in that turn or later (created files are removed), cuts the conversation back and puts the message back in the input box
+- **Session restore**: the open conversation is reopened on launch
+- Tests: `PlanModeTests` (12), `ProjectIndexTests` (8), `SpeculativeDecodingTests` (5 + opt-in benchmark), `MCPClientTests` (9), `CheckpointTests` (7)
+
+### Changed
+- In-process generation reports mlx-swift-lm's completion info (prompt/decode times, draft acceptance) as `GenerationStats`; the toolbar's tok/s for the MLX backend now comes from it
+- Release builds: `Config/ThirdPartyWarnings.xcconfig` silences the `-Wc++17-extensions` notes from mlx-swift's bundled Metal kernels (third-party code we don't patch); see Building
+
+### Not covered
+- Checkpoints don't track shell commands (bash tool), directories or files over 10 MB
+- The MCP client speaks stdio only (no HTTP/SSE transport) and offers tools only (no resources, prompts or sampling)
+
 ## [6.5.0] - 2026-11-11
 
 ### Changed

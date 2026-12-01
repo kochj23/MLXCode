@@ -77,6 +77,9 @@ extension ChatViewModel {
     /// Execute tool calls from LLM response (supports JSON and legacy formats)
     func executeToolCalls(_ toolCalls: [String]) async -> [ToolResult] {
         var results: [ToolResult] = []
+        // File changes made by these tools are checkpointed under the user turn that asked for them.
+        CheckpointStore.shared.currentTurn = currentConversation?.messages.last(where: { $0.role == .user })?.id
+        defer { CheckpointStore.shared.currentTurn = nil }
 
         for toolCall in toolCalls {
             logInfo("Executing tool call: \(toolCall)", category: "ChatViewModel+Tools")
@@ -267,6 +270,36 @@ extension ChatViewModel {
         } else if !results.isEmpty {
             logInfo("Some tools failed, generating follow-up with error context", category: "ChatViewModel+Tools")
             await generateResponse()
+        }
+    }
+
+    // MARK: - Checkpoints
+
+    /// Files the tools changed during the turn started by `userMessage` (empty when none were recorded).
+    func checkpointedFiles(for userMessage: Message) -> [String] {
+        CheckpointStore.shared.entries(turn: userMessage.id).map(\.path)
+    }
+
+    /// Rewinds to just before `userMessage`: files changed by tools in that turn or later go back to how they were,
+    /// the conversation is cut back to before that message, and its text returns to the input box for editing.
+    @discardableResult
+    func rewind(to userMessage: Message, checkpoints: CheckpointStore = .shared) -> RewindResult? {
+        guard !isGenerating, var conversation = currentConversation,
+              let index = conversation.messages.firstIndex(where: { $0.id == userMessage.id }) else { return nil }
+        let turns = conversation.messages[index...].filter { $0.role == .user }.map(\.id)
+        do {
+            let result = try checkpoints.rewind(turns: turns)
+            conversation.messages.removeSubrange(index...)
+            currentConversation = conversation
+            saveConversation(conversation)
+            userInput = userMessage.content
+            pendingToolCalls = []
+            statusMessage = "Rewound: \(result.restored.count) restored, \(result.deleted.count) removed"
+                + (result.skipped.isEmpty ? "" : ", \(result.skipped.count) not restorable")
+            return result
+        } catch {
+            errorMessage = "Rewind failed: \(error.localizedDescription)"
+            return nil
         }
     }
 

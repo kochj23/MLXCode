@@ -173,6 +173,7 @@ class DiffPreviewTool: BaseTool {
 
         for change in diffSet.changes {
             let fullPath = resolveFilePath(change.filePath, workingDirectory: context.workingDirectory)
+            CheckpointStore.shared.record(fullPath)
 
             do {
                 try await FileService.shared.write(content: change.newContent, to: fullPath)
