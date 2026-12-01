@@ -68,8 +68,11 @@ struct ChatView: View {
             ))
             .modifier(KeyboardShortcutsModifier(viewModel: viewModel))
             .sheet(isPresented: Binding(get: { viewModel.planTask != nil }, set: { if !$0 { viewModel.planTask = nil } })) {
-                PlanModeView(session: PlanSession(task: viewModel.planTask ?? "",
-                                                  root: AppSettings.shared.projectPath ?? AppSettings.shared.workingDirectory))
+                let root = AppSettings.shared.projectPath ?? AppSettings.shared.workingDirectory
+                PlanModeView(session: PlanSession(task: viewModel.planTask ?? "", root: root, retrieve: { query in
+                    var seen = Set<String>()
+                    return await ProjectIndex.shared.search(query, root: root, limit: 8).map(\.chunk.path).filter { seen.insert($0).inserted }
+                }))
             }
             .onAppear {
                 checkPermissionsOnStartup()

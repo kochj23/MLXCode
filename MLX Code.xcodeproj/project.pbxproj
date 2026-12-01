@@ -68,6 +68,7 @@
 		8B5069DCF05D73C50F8BDF52 /* ConversationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B4B7D93C0CD7188EECDFAF4 /* ConversationManager.swift */; };
 		8CC128E58B016AF2839F3426 /* PlanModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 298D4FB39C2D184FC28498A1 /* PlanModel.swift */; };
 		8F451BFDE18F863DAF8EA9D5 /* CodeBlockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E5675694C64139E1C905003 /* CodeBlockView.swift */; };
+		98FC6A624D96448B02221676 /* ProjectIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = D741345ACF72C411F5186D33 /* ProjectIndex.swift */; };
 		9A8AB07E2CA1C76FAA5574A7 /* PlanSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49D4F07A5451D9303C3A2261 /* PlanSession.swift */; };
 		9CA794A93CEC15AB0CA8D99F /* AIKitAdoptionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 210D4B47624940F5586D8757 /* AIKitAdoptionTests.swift */; };
 		9D968D8996FA1AE7F661C916 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 594327739243F92262A48BA3 /* Assets.xcassets */; };
@@ -100,6 +101,7 @@
 		BC51340E6DC042F101EC852C /* Features.md in Resources */ = {isa = PBXBuildFile; fileRef = 416CC836CD6FD1509FE5E7E4 /* Features.md */; };
 		BFF3F2FD15788CAE731CD3B9 /* WidgetDataSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2484B300512B2B737C691AF5 /* WidgetDataSync.swift */; };
 		C1D2E3F4A5B6071829304C5D /* ContextAnalysisService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1E2F3A4B5C60718293A4B5C /* ContextAnalysisService.swift */; };
+		C379E134D402A3D291A0C0C5 /* ProjectIndexTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3042835795E662266B6DDAA /* ProjectIndexTests.swift */; };
 		C60EEF6B93FC55951247A4FB /* RepetitionDetectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41314070C970B31CB3C15767 /* RepetitionDetectorTests.swift */; };
 		C7FF6DE571FE5D0FDBF6C782 /* SlashCommandHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = B453CB92F39ABE521DEA0327 /* SlashCommandHandler.swift */; };
 		C95840B1287C494587897311FF59BBC8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1474EB3E75FB4E45BABB7722A52318FA /* Assets.xcassets */; };
@@ -301,7 +303,9 @@
 		D18CD3C400C3AD1177178192 /* ThinkingIndicatorView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ThinkingIndicatorView.swift; sourceTree = "<group>"; };
 		D1E2F3A4B5C60718293A4B5C /* ContextAnalysisService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextAnalysisService.swift; sourceTree = "<group>"; };
 		D2C5C8715E9DF0CD60700C51 /* SecurityUtilsTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SecurityUtilsTests.swift; sourceTree = "<group>"; };
+		D3042835795E662266B6DDAA /* ProjectIndexTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ProjectIndexTests.swift; sourceTree = "<group>"; };
 		D3FFCCE81A9942AD88F69691662852EC /* PythonService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PythonService.swift; sourceTree = "<group>"; };
+		D741345ACF72C411F5186D33 /* ProjectIndex.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ProjectIndex.swift; sourceTree = "<group>"; };
 		D8C77339FE1D4E7FAA34113946220883 /* ChatViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatViewModel.swift; sourceTree = "<group>"; };
 		DA5F2AD2CCECEB26E6768C29 /* DiffView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = DiffView.swift; path = "MLX Code/Views/DiffView.swift"; sourceTree = "<group>"; };
 		DD4E5F6A7B8C9D0E1F2A3B4C /* ToolApproval.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ToolApproval.swift; path = "MLX Code/Models/ToolApproval.swift"; sourceTree = SOURCE_ROOT; };
@@ -398,6 +402,15 @@
 				D4F2A01B6B01B323C4C1971B /* Help */,
 			);
 			path = Resources;
+			sourceTree = "<group>";
+		};
+		5197941E21B94C6B4995874B /* Indexing */ = {
+			isa = PBXGroup;
+			children = (
+				D741345ACF72C411F5186D33 /* ProjectIndex.swift */,
+			);
+			name = Indexing;
+			path = Indexing;
 			sourceTree = "<group>";
 		};
 		6B35EA916216071CF5CC28C7 /* MLX Code Widget */ = {
@@ -578,6 +591,7 @@
 				2366C310D2A09B3F23571AF5 /* ToolParameterParsingTests.swift */,
 				210D4B47624940F5586D8757 /* AIKitAdoptionTests.swift */,
 				C2A880A87D358B8D412A3AE3 /* PlanModeTests.swift */,
+				D3042835795E662266B6DDAA /* ProjectIndexTests.swift */,
 			);
 			name = "MLX Code Tests";
 			path = "MLX Code Tests";
@@ -616,6 +630,7 @@
 				B87735253DD0CAE36F5A3A26 /* Design */,
 				D0C0BA15A7036A3B30C74E76 /* AI */,
 				B2A25436C12B649C6445F047 /* Plan */,
+				5197941E21B94C6B4995874B /* Indexing */,
 			);
 			path = "MLX Code";
 			sourceTree = "<group>";
@@ -928,6 +943,7 @@
 				6EE067F6A165028C5C2ACBE4 /* ToolParameterParsingTests.swift in Sources */,
 				9CA794A93CEC15AB0CA8D99F /* AIKitAdoptionTests.swift in Sources */,
 				10CC3A6580C0C957B6BA601E /* PlanModeTests.swift in Sources */,
+				C379E134D402A3D291A0C0C5 /* ProjectIndexTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1030,6 +1046,7 @@
 				5C8CB55354307A95FFDCE0F7 /* PlanApplier.swift in Sources */,
 				9A8AB07E2CA1C76FAA5574A7 /* PlanSession.swift in Sources */,
 				2DA45644699097CB00971C30 /* PlanModeView.swift in Sources */,
+				98FC6A624D96448B02221676 /* ProjectIndex.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

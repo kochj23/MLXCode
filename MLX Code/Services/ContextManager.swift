@@ -59,7 +59,8 @@ actor ContextManager {
         messages: [Message],
         systemPrompt: String,
         projectPath: String?,
-        budget: ContextBudget
+        budget: ContextBudget,
+        projectIndex: ProjectIndex = .shared
     ) async -> [Message] {
         var assembled: [Message] = []
 
@@ -97,6 +98,16 @@ actor ContextManager {
             let projectContext = await buildProjectContext(projectPath, maxTokens: budget.projectContextBudget)
             if !projectContext.isEmpty {
                 assembled.append(Message.system("[Project context]\n\(projectContext)"))
+            }
+        }
+
+        // 4b. Code from the project's local embeddings index that matches the latest request.
+        if let projectPath = projectPath, budget.projectContextBudget > 50,
+           let query = nonSystemMessages.last(where: { $0.role == .user })?.content {
+            let code = await projectIndex.contextBlock(for: query, root: projectPath,
+                                                       maxCharacters: budget.projectContextBudget * 2)
+            if !code.isEmpty {
+                assembled.append(Message.system("[Relevant code from the project index]\n\(code)"))
             }
         }
 

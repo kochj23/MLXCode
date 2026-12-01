@@ -358,7 +358,9 @@ struct SlashCommand: Identifiable {
     private static func indexHandler(_ args: [String]) async throws -> String {
         let projectPath = args.first ?? FileManager.default.currentDirectoryPath
         let count = try await CodebaseIndexer.shared.indexDirectory(projectPath)
-        return "✅ Indexed \(count) files in \(projectPath)"
+        let stats = try await ProjectIndex.shared.build(root: projectPath)
+        return "✅ Indexed \(count) files in \(projectPath)\n"
+            + "Embeddings index: \(stats.files) files, \(stats.chunks) chunks (\(stats.embedded) embedded, \(stats.reused) unchanged, \(stats.removed) removed)"
     }
 
     private static func searchHandler(_ args: [String]) async throws -> String {
